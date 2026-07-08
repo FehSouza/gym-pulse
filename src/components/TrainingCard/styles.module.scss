@@ -1,0 +1,81 @@
+.container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--color-text-secondary);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.infos {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.name {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.exercises {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: 1px solid var(--color-accent-primary);
+  border-radius: 50%;
+  background-color: transparent;
+  width: 32px;
+  height: 32px;
+  color: var(--color-accent-primary);
+}
+
+.modalText {
+  text-align: center;
+}
+
+.modalActions {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.buttonModal {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+  transition-duration: 350ms;
+  border-radius: 8px;
+  padding: 8px 16px;
+  text-align: center;
+}
+
+.removeButtonModal {
+  background-color: var(--color-danger);
+
+  &:hover {
+    background-color: var(--color-danger-hover);
+  }
+}
+
+.cancelButtonModal {
+  border: 1px solid var(--color-accent-primary);
+  color: var(--color-accent-primary);
+
+  &:hover {
+    border: 1px solid var(--color-accent-primary-hover);
+    color: var(--color-accent-primary-hover);
+  }
+}

@@ -1,0 +1,81 @@
+.container {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  box-sizing: border-box;
+  margin-top: 16px;
+  padding: 0 16px;
+  width: 100%;
+  height: 100%;
+}
+
+.title {
+  font-weight: 700;
+  font-size: 20px;
+}
+
+.inputContainer {
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.input {
+  transition-duration: 350ms;
+  outline: none;
+  border: 1px solid var(--color-text-secondary);
+  border-radius: 8px;
+  padding: 8px 16px;
+  min-width: 272px;
+
+  &:focus {
+    border: 1px solid var(--color-accent-primary-hover);
+  }
+}
+
+.warning {
+  position: absolute;
+  right: 0;
+  bottom: -20px;
+  color: var(--color-danger);
+  font-size: 12px;
+}
+
+.buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition-duration: 350ms;
+  border-radius: 8px;
+  background-color: var(--color-accent-primary);
+  padding: 8px 16px;
+  min-width: 272px;
+  text-align: center;
+
+  &:hover {
+    background-color: var(--color-accent-primary-hover);
+  }
+}
+
+.cancelButton {
+  background-color: var(--color-danger);
+
+  &:hover {
+    background-color: var(--color-danger-hover);
+  }
+}
