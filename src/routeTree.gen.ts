@@ -9,15 +9,11 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as CadastrarTreinoRouteImport } from './routes/cadastrar-treino'
 import { Route as CadastrarExercicioRouteImport } from './routes/cadastrar-exercicio'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CadastrarTreinoIndexRouteImport } from './routes/cadastrar-treino.index'
+import { Route as CadastrarTreinoIdRouteImport } from './routes/cadastrar-treino.$id'
 
-const CadastrarTreinoRoute = CadastrarTreinoRouteImport.update({
-  id: '/cadastrar-treino',
-  path: '/cadastrar-treino',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const CadastrarExercicioRoute = CadastrarExercicioRouteImport.update({
   id: '/cadastrar-exercicio',
   path: '/cadastrar-exercicio',
@@ -28,46 +24,63 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CadastrarTreinoIndexRoute = CadastrarTreinoIndexRouteImport.update({
+  id: '/cadastrar-treino/',
+  path: '/cadastrar-treino/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CadastrarTreinoIdRoute = CadastrarTreinoIdRouteImport.update({
+  id: '/cadastrar-treino/$id',
+  path: '/cadastrar-treino/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/cadastrar-exercicio': typeof CadastrarExercicioRoute
-  '/cadastrar-treino': typeof CadastrarTreinoRoute
+  '/cadastrar-treino/$id': typeof CadastrarTreinoIdRoute
+  '/cadastrar-treino/': typeof CadastrarTreinoIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/cadastrar-exercicio': typeof CadastrarExercicioRoute
-  '/cadastrar-treino': typeof CadastrarTreinoRoute
+  '/cadastrar-treino/$id': typeof CadastrarTreinoIdRoute
+  '/cadastrar-treino': typeof CadastrarTreinoIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/cadastrar-exercicio': typeof CadastrarExercicioRoute
-  '/cadastrar-treino': typeof CadastrarTreinoRoute
+  '/cadastrar-treino/$id': typeof CadastrarTreinoIdRoute
+  '/cadastrar-treino/': typeof CadastrarTreinoIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/cadastrar-exercicio' | '/cadastrar-treino'
+  fullPaths:
+    | '/'
+    | '/cadastrar-exercicio'
+    | '/cadastrar-treino/$id'
+    | '/cadastrar-treino/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/cadastrar-exercicio' | '/cadastrar-treino'
-  id: '__root__' | '/' | '/cadastrar-exercicio' | '/cadastrar-treino'
+  to:
+    '/' | '/cadastrar-exercicio' | '/cadastrar-treino/$id' | '/cadastrar-treino'
+  id:
+    | '__root__'
+    | '/'
+    | '/cadastrar-exercicio'
+    | '/cadastrar-treino/$id'
+    | '/cadastrar-treino/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CadastrarExercicioRoute: typeof CadastrarExercicioRoute
-  CadastrarTreinoRoute: typeof CadastrarTreinoRoute
+  CadastrarTreinoIdRoute: typeof CadastrarTreinoIdRoute
+  CadastrarTreinoIndexRoute: typeof CadastrarTreinoIndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/cadastrar-treino': {
-      id: '/cadastrar-treino'
-      path: '/cadastrar-treino'
-      fullPath: '/cadastrar-treino'
-      preLoaderRoute: typeof CadastrarTreinoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/cadastrar-exercicio': {
       id: '/cadastrar-exercicio'
       path: '/cadastrar-exercicio'
@@ -82,13 +95,28 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cadastrar-treino/': {
+      id: '/cadastrar-treino/'
+      path: '/cadastrar-treino'
+      fullPath: '/cadastrar-treino/'
+      preLoaderRoute: typeof CadastrarTreinoIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cadastrar-treino/$id': {
+      id: '/cadastrar-treino/$id'
+      path: '/cadastrar-treino/$id'
+      fullPath: '/cadastrar-treino/$id'
+      preLoaderRoute: typeof CadastrarTreinoIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CadastrarExercicioRoute: CadastrarExercicioRoute,
-  CadastrarTreinoRoute: CadastrarTreinoRoute,
+  CadastrarTreinoIdRoute: CadastrarTreinoIdRoute,
+  CadastrarTreinoIndexRoute: CadastrarTreinoIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

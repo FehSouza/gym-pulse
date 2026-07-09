@@ -1,12 +1,14 @@
 import DeleteIcon from '@mui/icons-material/Delete'
 import EditIcon from '@mui/icons-material/Edit'
 import PlayArrowIcon from '@mui/icons-material/PlayArrow'
+import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTraining, type Training } from '../../states'
 import { Modal } from '../Modal'
 import styles from './styles.module.scss'
 
 export const TrainingCard = ({ item }: { item: Training }) => {
+  const navigate = useNavigate()
   const { removeTraining } = useTraining()
   const [showModal, setShowModal] = useState(false)
 
@@ -36,7 +38,7 @@ export const TrainingCard = ({ item }: { item: Training }) => {
             <PlayArrowIcon fontSize="small" />
           </button>
         )}
-        <button className={styles.button} onClick={() => {}}>
+        <button className={styles.button} onClick={() => navigate({ to: `/cadastrar-treino/${id}` })}>
           <EditIcon fontSize="small" />
         </button>
         <button className={styles.button} onClick={() => setShowModal(true)}>
