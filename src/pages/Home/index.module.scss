@@ -29,14 +29,14 @@
   gap: 12px;
   width: 100%;
   max-width: 480px;
-  max-height: calc(100% - 24px - 32px - 32px - 96px - 32px);
+  max-height: calc(100% - 24px - 32px - 32px - 92px - 32px);
   overflow-y: auto;
 }
 
 .actions {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   max-width: 480px;
 }
 
