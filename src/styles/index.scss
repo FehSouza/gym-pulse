@@ -1,4 +1,4 @@
-@use './styles/variables';
+@use './variables.scss';
 
 body {
   display: flex;
@@ -61,7 +61,7 @@ textarea {
   border: none;
   background-color: transparent;
   color: var(--color-text-primary);
-  
+
   &::placeholder {
     color: var(--color-text-secondary);
   }

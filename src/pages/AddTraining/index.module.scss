@@ -36,6 +36,7 @@
   border-radius: 8px;
   padding: 8px 16px;
   min-width: 272px;
+  min-height: 40px;
 
   &:focus {
     border: 1px solid var(--color-accent-primary-hover);
@@ -65,6 +66,7 @@
   background-color: var(--color-accent-primary);
   padding: 8px 16px;
   min-width: 272px;
+  min-height: 40px;
   text-align: center;
 
   &:hover {
