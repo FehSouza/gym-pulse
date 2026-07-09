@@ -18,6 +18,7 @@ export interface Training {
 interface TrainingState {
   training: Training[]
   addTraining: (newTraining: Training) => void
+  editTraining: (id: string, updatedTraining: Partial<Training>) => void
   removeTraining: (id: string) => void
 }
 
@@ -29,6 +30,16 @@ export const useTraining = create<TrainingState>((set) => ({
 
     localStorage.setItem('training-list', JSON.stringify(updatedTraining))
     set(() => ({ training: updatedTraining }))
+  },
+
+  editTraining: (id, updatedTraining) => {
+    const currentTraining = useTraining.getState().training
+    const updatedTrainingList = currentTraining.map((training) =>
+      training.id === id ? { ...training, ...updatedTraining } : training
+    )
+
+    localStorage.setItem('training-list', JSON.stringify(updatedTrainingList))
+    set(() => ({ training: updatedTrainingList }))
   },
 
   removeTraining: (id) => {
