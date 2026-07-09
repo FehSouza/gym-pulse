@@ -20,6 +20,7 @@ interface TrainingState {
   addTraining: (newTraining: Training) => void
   editTraining: (id: string, updatedTraining: Partial<Training>) => void
   removeTraining: (id: string) => void
+  removeAllTraining: () => void
 }
 
 export const useTraining = create<TrainingState>((set) => ({
@@ -48,5 +49,10 @@ export const useTraining = create<TrainingState>((set) => ({
 
     localStorage.setItem('training-list', JSON.stringify(updatedTraining))
     set(() => ({ training: updatedTraining }))
+  },
+
+  removeAllTraining: () => {
+    localStorage.removeItem('training-list')
+    set(() => ({ training: [] }))
   },
 }))

@@ -29,8 +29,15 @@
   gap: 12px;
   width: 100%;
   max-width: 480px;
-  max-height: calc(100% - 24px - 32px - 32px - 40px - 32px);
+  max-height: calc(100% - 24px - 32px - 32px - 96px - 32px);
   overflow-y: auto;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 480px;
 }
 
 .link {
@@ -46,5 +53,23 @@
 
   &:hover {
     background-color: var(--color-accent-primary-hover);
+  }
+}
+
+.removeButton {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition-duration: 350ms;
+  border: 1px solid var(--color-danger);
+  border-radius: 8px;
+  padding: 8px 16px;
+  min-height: 40px;
+  color: var(--color-danger);
+  text-align: center;
+
+  &:hover {
+    background-color: var(--color-danger);
+    color: var(--color-background-primary);
   }
 }
