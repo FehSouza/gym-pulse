@@ -4,7 +4,7 @@ import PlayArrowIcon from '@mui/icons-material/PlayArrow'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTraining, type Training } from '../../states'
-import { Modal } from '../Modal'
+import { ModalDelete } from '../ModalDelete'
 import styles from './styles.module.scss'
 
 export const TrainingCard = ({ item }: { item: Training }) => {
@@ -46,17 +46,12 @@ export const TrainingCard = ({ item }: { item: Training }) => {
         </button>
       </div>
 
-      <Modal isOpen={showModal} onClose={() => setShowModal(false)}>
-        <p className={styles.modalText}>Tem certeza que deseja excluir o treino "{name}"?</p>
-        <div className={styles.modalActions}>
-          <button className={`${styles.removeButtonModal} ${styles.buttonModal}`} onClick={() => removeTraining(id)}>
-            Excluir
-          </button>
-          <button className={`${styles.cancelButtonModal} ${styles.buttonModal}`} onClick={() => setShowModal(false)}>
-            Cancelar
-          </button>
-        </div>
-      </Modal>
+      <ModalDelete
+        showModal={showModal}
+        setShowModal={setShowModal}
+        message={`Tem certeza que deseja excluir o treino "${name}"?`}
+        remove={() => removeTraining(id)}
+      />
     </li>
   )
 }

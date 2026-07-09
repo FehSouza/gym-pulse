@@ -1,0 +1,39 @@
+.modalText {
+  text-align: center;
+}
+
+.modalActions {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.buttonModal {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+  transition-duration: 350ms;
+  border-radius: 8px;
+  padding: 8px 16px;
+  min-height: 40px;
+  text-align: center;
+}
+
+.removeButtonModal {
+  border: 1px solid var(--color-danger);
+  color: var(--color-danger);
+
+  &:hover {
+    background-color: var(--color-danger);
+    color: var(--color-background-primary);
+  }
+}
+
+.cancelButtonModal {
+  background-color: var(--color-accent-primary);
+
+  &:hover {
+    background-color: var(--color-accent-primary-hover);
+  }
+}
