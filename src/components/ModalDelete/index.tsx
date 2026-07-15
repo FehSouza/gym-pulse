@@ -11,14 +11,26 @@ interface ModalDeleteProps {
 export const ModalDelete = ({ showModal, setShowModal, message, remove }: ModalDeleteProps) => {
   return (
     <Modal isOpen={showModal} onClose={() => setShowModal(false)}>
-      <p className={styles.modalText}>{message}</p>
-      <div className={styles.modalActions}>
-        <button className={`${styles.removeButtonModal} ${styles.buttonModal}`} onClick={() => remove()}>
-          Excluir
-        </button>
-        <button className={`${styles.cancelButtonModal} ${styles.buttonModal}`} onClick={() => setShowModal(false)}>
-          Cancelar
-        </button>
+      <div className={styles.content}>
+        <div className={styles.hero}>
+          <span className={styles.eyebrow}>Atenção</span>
+          <h2 className={styles.title}>Confirmar exclusão</h2>
+          <p className={styles.modalText}>{message}</p>
+        </div>
+
+        <div className={styles.modalCard}>
+          <p className={styles.helperText}>Essa ação é permanente e não poderá ser desfeita depois da confirmação.</p>
+
+          <div className={styles.modalActions}>
+            <button className={`${styles.cancelButtonModal} ${styles.buttonModal}`} onClick={() => setShowModal(false)}>
+              Cancelar
+            </button>
+
+            <button className={`${styles.removeButtonModal} ${styles.buttonModal}`} onClick={() => remove()}>
+              Excluir
+            </button>
+          </div>
+        </div>
       </div>
     </Modal>
   )
