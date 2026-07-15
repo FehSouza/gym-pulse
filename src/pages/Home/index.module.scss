@@ -11,8 +11,8 @@
   flex-direction: column;
   gap: 24px;
   box-sizing: border-box;
-  margin: 0 auto;
-  padding: 16px 16px 32px;
+  margin: 16px auto 32px;
+  padding: 0 16px;
   width: 100%;
   max-width: 720px;
 }
@@ -40,7 +40,6 @@
 
 .emptyDescription {
   color: var(--color-text-secondary);
-  line-height: 1.5;
 }
 
 .trainingList {
