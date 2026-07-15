@@ -1,0 +1,264 @@
+.container {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 32px;
+  width: 100%;
+}
+
+.pageHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  margin: 16px auto 0;
+  padding: 0 16px;
+  width: 100%;
+  max-width: 720px;
+}
+
+.eyebrow {
+  color: var(--color-accent-primary-hover);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.title {
+  font-weight: 700;
+  font-size: 24px;
+}
+
+.supportingText {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 32px;
+  padding: 0 16px;
+  width: 100%;
+  max-width: 720px;
+}
+
+.emptyWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.emptyStateContent {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px dashed #25313d;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #071521 0%, #04111b 100%);
+  padding: 16px;
+  width: 100%;
+}
+
+.emptyTitle {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.actionsTraining {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  margin: 24px auto 0;
+  padding: 0 16px;
+  width: 100%;
+  max-width: 720px;
+}
+
+.sectionCard {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 24px;
+  border: 1px solid #25313d;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #071521 0%, #04111b 100%);
+  padding: 16px;
+  width: calc(100% - 32px);
+  max-width: 688px;
+}
+
+.sectionHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 16px;
+  width: 100%;
+}
+
+.link {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition-duration: 350ms;
+  border-radius: 8px;
+  background-color: var(--color-accent-primary);
+  padding: 8px 16px;
+  width: 100%;
+  max-width: none;
+  min-height: 42px;
+  font-weight: 700;
+  font-size: 16px;
+  text-align: center;
+
+  &:hover {
+    background-color: var(--color-accent-primary-hover);
+  }
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.inputContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+.label {
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.input {
+  transition-duration: 350ms;
+  outline: none;
+  border: 1px solid #25313d;
+  border-radius: 8px;
+  background-color: #010e18;
+  padding: 8px 16px;
+  min-width: 100%;
+  min-height: 42px;
+
+  &:focus {
+    border: 1px solid var(--color-accent-primary-hover);
+  }
+}
+
+.warning {
+  color: var(--color-danger);
+  font-size: 12px;
+}
+
+.cardTitle {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.exerciseCount {
+  border-radius: 8px;
+  background-color: #4283ff1f;
+  padding: 8px 14px;
+  height: fit-content;
+  color: var(--color-accent-primary-hover);
+  font-weight: 700;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.exerciseHeading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.exerciseTitle {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.exerciseList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.primaryButton,
+.ghostButton,
+.iconButton {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  transition-duration: 350ms;
+  border-radius: 8px;
+  padding: 8px 16px;
+  min-height: 42px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.primaryButton {
+  background-color: var(--color-accent-primary);
+
+  &:hover {
+    background-color: var(--color-accent-primary-hover);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    background-color: #4283ff33;
+  }
+}
+
+.primaryButton,
+.ghostButton {
+  flex: 1 1 100%;
+}
+
+.ghostButton {
+  border: 1px solid #25313d;
+  background-color: transparent;
+  color: var(--color-text-secondary);
+
+  &:hover {
+    border-color: #3d5165;
+    color: var(--color-text-primary);
+  }
+}
+
+.iconButton {
+  flex: 0 0 auto;
+  border: 1px solid transparent;
+  background-color: #4283ff1f;
+  width: 100%;
+  min-width: 42px;
+  color: var(--color-accent-primary-hover);
+
+  &:hover {
+    background-color: #4283ff33;
+  }
+}
+
+.dangerButton {
+  border-color: #ff4d4f40;
+  background-color: transparent;
+  color: var(--color-danger);
+
+  &:hover {
+    border-color: var(--color-danger);
+    background-color: #ff4d4f1a;
+  }
+}
