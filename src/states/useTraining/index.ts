@@ -1,11 +1,13 @@
 import { create } from 'zustand'
 
-interface Exercise {
+const TRAINING_STORAGE_KEY = 'training-list'
+
+export interface Exercise {
   id: string
   name: string
   sets: number
   reps: number
-  weight: number
+  weight?: number
   notes?: string
 }
 
@@ -18,41 +20,122 @@ export interface Training {
 interface TrainingState {
   training: Training[]
   addTraining: (newTraining: Training) => void
+  addExercise: (trainingId: string, newExercise: Exercise) => void
+  editExercise: (trainingId: string, exerciseId: string, updatedExercise: Exercise) => void
+  removeExercise: (trainingId: string, exerciseId: string) => void
+  moveExercise: (trainingId: string, exerciseId: string, direction: 'up' | 'down') => void
   editTraining: (id: string, updatedTraining: Partial<Training>) => void
   removeTraining: (id: string) => void
-  removeAllTraining: () => void
 }
 
-export const useTraining = create<TrainingState>((set) => ({
-  training: JSON.parse(localStorage.getItem('training-list') || '[]'),
+const readTrainingStorage = (): Training[] => {
+  if (typeof window === 'undefined') return []
 
-  addTraining: (newTraining) => {
-    const updatedTraining = [...useTraining.getState().training, newTraining]
+  try {
+    const storedTraining = window.localStorage.getItem(TRAINING_STORAGE_KEY)
 
-    localStorage.setItem('training-list', JSON.stringify(updatedTraining))
-    set(() => ({ training: updatedTraining }))
-  },
+    if (!storedTraining) return []
 
-  editTraining: (id, updatedTraining) => {
-    const currentTraining = useTraining.getState().training
-    const updatedTrainingList = currentTraining.map((training) =>
-      training.id === id ? { ...training, ...updatedTraining } : training
-    )
+    const parsedTraining = JSON.parse(storedTraining)
 
-    localStorage.setItem('training-list', JSON.stringify(updatedTrainingList))
-    set(() => ({ training: updatedTrainingList }))
-  },
+    return Array.isArray(parsedTraining) ? parsedTraining : []
+  } catch {
+    return []
+  }
+}
 
-  removeTraining: (id) => {
-    const currentTraining = useTraining.getState().training
-    const updatedTraining = currentTraining.filter((training) => training.id !== id)
+export const useTraining = create<TrainingState>((set, get) => {
+  const persistTraining = (training: Training[]) => {
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(TRAINING_STORAGE_KEY, JSON.stringify(training))
+    }
 
-    localStorage.setItem('training-list', JSON.stringify(updatedTraining))
-    set(() => ({ training: updatedTraining }))
-  },
+    set({ training })
+  }
 
-  removeAllTraining: () => {
-    localStorage.removeItem('training-list')
-    set(() => ({ training: [] }))
-  },
-}))
+  return {
+    training: readTrainingStorage(),
+
+    addTraining: (newTraining) => {
+      const updatedTraining = [...get().training, newTraining]
+
+      persistTraining(updatedTraining)
+    },
+
+    addExercise: (trainingId, newExercise) => {
+      const updatedTraining = get().training.map((training) =>
+        training.id === trainingId ? { ...training, exercises: [...training.exercises, newExercise] } : training
+      )
+
+      persistTraining(updatedTraining)
+    },
+
+    editExercise: (trainingId, exerciseId, updatedExercise) => {
+      const updatedTraining = get().training.map((training) =>
+        training.id === trainingId
+          ? {
+              ...training,
+              exercises: training.exercises.map((exercise) =>
+                exercise.id === exerciseId ? updatedExercise : exercise
+              ),
+            }
+          : training
+      )
+
+      persistTraining(updatedTraining)
+    },
+
+    removeExercise: (trainingId, exerciseId) => {
+      const updatedTraining = get().training.map((training) =>
+        training.id === trainingId
+          ? {
+              ...training,
+              exercises: training.exercises.filter((exercise) => exercise.id !== exerciseId),
+            }
+          : training
+      )
+
+      persistTraining(updatedTraining)
+    },
+
+    moveExercise: (trainingId, exerciseId, direction) => {
+      const updatedTraining = get().training.map((training) => {
+        if (training.id !== trainingId) return training
+
+        const exerciseIndex = training.exercises.findIndex((exercise) => exercise.id === exerciseId)
+
+        if (exerciseIndex === -1) return training
+
+        const targetIndex = direction === 'up' ? exerciseIndex - 1 : exerciseIndex + 1
+
+        if (targetIndex < 0 || targetIndex >= training.exercises.length) return training
+
+        const reorderedExercises = [...training.exercises]
+        const [exerciseToMove] = reorderedExercises.splice(exerciseIndex, 1)
+
+        reorderedExercises.splice(targetIndex, 0, exerciseToMove)
+
+        return {
+          ...training,
+          exercises: reorderedExercises,
+        }
+      })
+
+      persistTraining(updatedTraining)
+    },
+
+    editTraining: (id, updatedTraining) => {
+      const updatedTrainingList = get().training.map((training) =>
+        training.id === id ? { ...training, ...updatedTraining } : training
+      )
+
+      persistTraining(updatedTrainingList)
+    },
+
+    removeTraining: (id) => {
+      const updatedTraining = get().training.filter((training) => training.id !== id)
+
+      persistTraining(updatedTraining)
+    },
+  }
+})

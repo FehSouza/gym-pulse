@@ -2,10 +2,9 @@ import AddIcon from '@mui/icons-material/Add'
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
-import { ExerciseCard, ModalDelete } from '../../components'
+import { AddExercise, ExerciseCard, ModalDelete } from '../../components'
 import { useTraining, type Exercise } from '../../states'
-import { AddExercise } from '../AddExercise'
-import styles from './index.module.scss'
+import styles from './styles.module.scss'
 
 interface TrainingProps {
   id?: string
@@ -142,7 +141,7 @@ export const Training = ({ id, openExercise = false }: TrainingProps) => {
             onClick={() => setShowDeleteTrainingModal(true)}
             aria-label={`Excluir treino ${trainingName}`}
           >
-            <DeleteForeverIcon /> Deletar treino
+            <DeleteForeverIcon /> Excluir treino
           </button>
         </section>
       )}

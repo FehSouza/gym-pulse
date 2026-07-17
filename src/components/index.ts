@@ -1,3 +1,5 @@
+export * from './AddExercise'
+export * from './ExerciseCard'
 export * from './Header'
 export * from './Modal'
 export * from './ModalDelete'

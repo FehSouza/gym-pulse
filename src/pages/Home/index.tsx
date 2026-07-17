@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { TrainingCard } from '../../components'
 import { useTraining } from '../../states'
-import styles from './index.module.scss'
+import styles from './styles.module.scss'
 
 export const Home = () => {
   const training = useTraining((state) => state.training)

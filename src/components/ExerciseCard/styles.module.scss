@@ -1,0 +1,114 @@
+.exerciseCard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border: 1px solid #25313d;
+  border-radius: 8px;
+  background-color: #010e18;
+  padding: 16px;
+}
+
+.exerciseCardHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.exerciseIndex {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+  border-radius: 8px;
+  background-color: var(--color-accent-primary);
+  width: 42px;
+  height: 42px;
+  color: var(--color-background-primary);
+  font-weight: 700;
+}
+
+.exerciseMainInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.exerciseName {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.exerciseMeta {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.exerciseDetails {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.exerciseBadge {
+  border-radius: 8px;
+  background-color: #ffffff12;
+  padding: 10px 14px;
+  font-size: 14px;
+}
+
+.historyButton {
+  transition-duration: 350ms;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+
+  &:hover {
+    color: var(--color-accent-primary-hover);
+  }
+}
+
+.exerciseNotes {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.exerciseActions {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.reorderActions,
+.manageActions {
+  display: flex;
+  gap: 8px;
+}
+
+.iconButton {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: center;
+  align-items: center;
+  transition-duration: 350ms;
+  border: 1px solid #4283ff59;
+  border-radius: 8px;
+  background-color: #4283ff14;
+  width: 42px;
+  height: 42px;
+  color: var(--color-accent-primary);
+
+  &:hover:not(:disabled) {
+    background-color: var(--color-accent-primary);
+    color: var(--color-background-primary);
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+}
