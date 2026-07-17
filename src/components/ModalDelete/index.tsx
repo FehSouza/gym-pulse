@@ -1,3 +1,4 @@
+import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
 import { Modal } from '../Modal'
 import styles from './styles.module.scss'
 
@@ -22,12 +23,12 @@ export const ModalDelete = ({ showModal, setShowModal, message, remove }: ModalD
           <p className={styles.helperText}>Essa ação é permanente e não poderá ser desfeita depois da confirmação.</p>
 
           <div className={styles.modalActions}>
-            <button className={`${styles.cancelButtonModal} ${styles.buttonModal}`} onClick={() => setShowModal(false)}>
-              Cancelar
+            <button className={`${styles.removeButtonModal} ${styles.buttonModal}`} onClick={() => remove()}>
+              <DeleteForeverIcon /> Excluir
             </button>
 
-            <button className={`${styles.removeButtonModal} ${styles.buttonModal}`} onClick={() => remove()}>
-              Excluir
+            <button className={`${styles.cancelButtonModal} ${styles.buttonModal}`} onClick={() => setShowModal(false)}>
+              Cancelar
             </button>
           </div>
         </div>

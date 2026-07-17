@@ -41,26 +41,26 @@
 
 .modalActions {
   display: flex;
-  flex-direction: column;
   gap: 12px;
   width: 100%;
 }
 
 .buttonModal {
   display: flex;
-  flex: 1 1 100%;
+  flex: 1 1 calc(50% - 6px);
   justify-content: center;
   align-items: center;
+  gap: 8px;
   transition-duration: 350ms;
   border-radius: 8px;
   padding: 8px 16px;
   min-height: 42px;
+  font-weight: 700;
   text-align: center;
 }
 
 .removeButtonModal {
   border: 1px solid #ff4d4f40;
-  background-color: transparent;
   color: var(--color-danger);
 
   &:hover {
