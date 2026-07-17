@@ -11,7 +11,7 @@
 .exerciseCardHeader {
   display: flex;
   align-items: flex-start;
-  gap: 16px;
+  gap: 12px;
 }
 
 .exerciseIndex {
@@ -54,7 +54,7 @@
 .exerciseBadge {
   border-radius: 8px;
   background-color: #ffffff12;
-  padding: 10px 14px;
+  padding: 8px 16px;
   font-size: 14px;
 }
 
@@ -86,7 +86,7 @@
 .reorderActions,
 .manageActions {
   display: flex;
-  gap: 8px;
+  gap: 12px;
 }
 
 .iconButton {
