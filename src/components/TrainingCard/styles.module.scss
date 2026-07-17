@@ -1,16 +1,37 @@
 .container {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  border: 1px solid var(--color-text-secondary);
+  transition-duration: 350ms;
+  border: 1px solid #25313d;
   border-radius: 8px;
+  background: linear-gradient(180deg, #071521 0%, #04111b 100%);
+  overflow: hidden;
+
+  &:hover {
+    box-shadow: 0px 16px 36px #00000033;
+    border-color: #3d5165;
+  }
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: 16px;
   padding: 16px;
+  width: 100%;
+
+  &:hover {
+    .button {
+      background-color: var(--color-accent-primary);
+      color: var(--color-background-primary);
+    }
+  }
 }
 
 .infos {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
 }
 
 .name {
@@ -20,22 +41,17 @@
 
 .exercises {
   color: var(--color-text-secondary);
-  font-size: 12px;
-}
-
-.actions {
-  display: flex;
-  gap: 12px;
-  margin-left: auto;
+  font-size: 14px;
 }
 
 .button {
   display: flex;
   justify-content: center;
   align-items: center;
-  border: 1px solid var(--color-accent-primary);
-  border-radius: 100%;
-  width: 32px;
-  height: 32px;
+  transition-duration: 350ms;
+  border-radius: 8px;
+  background-color: #4283ff1f;
+  width: 42px;
+  height: 42px;
   color: var(--color-accent-primary);
 }
