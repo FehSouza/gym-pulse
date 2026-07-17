@@ -18,52 +18,40 @@ export const AddExercise = ({ showModal, setShowModal, idTraining, exerciseToEdi
   const [reps, setReps] = useState(exerciseToEdit ? String(exerciseToEdit.reps) : '')
   const [weight, setWeight] = useState(exerciseToEdit?.weight ? String(exerciseToEdit.weight) : '')
   const [notes, setNotes] = useState(exerciseToEdit?.notes ?? '')
-  const [warning, setWarning] = useState<{
-    name?: string
-    sets?: string
-    reps?: string
-    weight?: string
-    notes?: string
-    exercise?: string
-  }>({})
+  const [warning, setWarning] = useState('')
 
   const normalizedName = name.trim()
   const normalizedSets = sets.trim()
   const normalizedReps = reps.trim()
-  const isSaveDisabled = !normalizedName || !normalizedSets || !normalizedReps
+  const normalizedWeight = weight.trim()
+  const normalizedNotes = notes.trim()
 
   const submitExercise = () => {
-    const normalizedWeight = weight.trim()
-    const normalizedNotes = notes.trim()
-
-    if (isSaveDisabled) return
-
     if (!normalizedName) {
-      setWarning((prev) => ({ ...prev, name: 'O nome é obrigatório.' }))
-      setTimeout(() => setWarning((prev) => ({ ...prev, name: undefined })), 4000)
+      setWarning('O nome do exercício é obrigatório.')
+      return setTimeout(() => setWarning(''), 4000)
     }
 
     if (!normalizedSets) {
-      setWarning((prev) => ({ ...prev, sets: 'O número de séries é obrigatório.' }))
-      setTimeout(() => setWarning((prev) => ({ ...prev, sets: undefined })), 4000)
+      setWarning('O número de séries é obrigatório.')
+      return setTimeout(() => setWarning(''), 4000)
     }
 
     if (!normalizedReps) {
-      setWarning((prev) => ({ ...prev, reps: 'O número de repetições é obrigatório.' }))
-      setTimeout(() => setWarning((prev) => ({ ...prev, reps: undefined })), 4000)
+      setWarning('O número de repetições é obrigatório.')
+      return setTimeout(() => setWarning(''), 4000)
     }
 
-    if (!normalizedName || !normalizedSets || !normalizedReps) return
-
     const currentTraining = training.find((t) => t.id === idTraining)
+
     const hasExercise = currentTraining?.exercises.some(
       (exercise) =>
         exercise.name.trim().toLowerCase() === normalizedName.toLowerCase() && exercise.id !== exerciseToEdit?.id
     )
 
     if (hasExercise) {
-      setWarning((prev) => ({ ...prev, exercise: 'Já existe um exercício com esse nome.' }))
-      return setTimeout(() => setWarning((prev) => ({ ...prev, exercise: undefined })), 4000)
+      setWarning('Já existe um exercício com esse nome.')
+      return setTimeout(() => setWarning(''), 4000)
     }
 
     const exercisePayload = {
@@ -83,7 +71,7 @@ export const AddExercise = ({ showModal, setShowModal, idTraining, exerciseToEdi
     setReps('')
     setWeight('')
     setNotes('')
-    setWarning({})
+    setWarning('')
     setShowModal(false)
   }
 
@@ -104,7 +92,6 @@ export const AddExercise = ({ showModal, setShowModal, idTraining, exerciseToEdi
               <label className={styles.label} htmlFor="name">
                 Nome do exercício
               </label>
-
               <input
                 className={styles.input}
                 type="text"
@@ -114,8 +101,6 @@ export const AddExercise = ({ showModal, setShowModal, idTraining, exerciseToEdi
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Ex.: Agachamento, Supino reto"
               />
-
-              {!!warning.name && <p className={styles.warning}>{warning.name}</p>}
             </div>
 
             <div className={styles.row}>
@@ -123,7 +108,6 @@ export const AddExercise = ({ showModal, setShowModal, idTraining, exerciseToEdi
                 <label className={styles.label} htmlFor="sets">
                   Séries
                 </label>
-
                 <input
                   className={styles.input}
                   type="number"
@@ -133,15 +117,12 @@ export const AddExercise = ({ showModal, setShowModal, idTraining, exerciseToEdi
                   onChange={(e) => setSets(e.target.value)}
                   placeholder="Ex.: 4"
                 />
-
-                {!!warning.sets && <p className={styles.warning}>{warning.sets}</p>}
               </div>
 
               <div className={`${styles.inputContainer} ${styles.repsContainer}`}>
                 <label className={styles.label} htmlFor="reps">
                   Repetições
                 </label>
-
                 <input
                   className={styles.input}
                   type="number"
@@ -151,8 +132,6 @@ export const AddExercise = ({ showModal, setShowModal, idTraining, exerciseToEdi
                   onChange={(e) => setReps(e.target.value)}
                   placeholder="Ex.: 12"
                 />
-
-                {!!warning.reps && <p className={styles.warning}>{warning.reps}</p>}
               </div>
             </div>
 
@@ -160,7 +139,6 @@ export const AddExercise = ({ showModal, setShowModal, idTraining, exerciseToEdi
               <label className={styles.label} htmlFor="weight">
                 Carga
               </label>
-
               <input
                 className={styles.input}
                 type="number"
@@ -170,15 +148,12 @@ export const AddExercise = ({ showModal, setShowModal, idTraining, exerciseToEdi
                 onChange={(e) => setWeight(e.target.value)}
                 placeholder="Ex.: 40 kg"
               />
-
-              {!!warning.weight && <p className={styles.warning}>{warning.weight}</p>}
             </div>
 
             <div className={styles.inputContainer}>
               <label className={styles.label} htmlFor="notes">
                 Observações
               </label>
-
               <textarea
                 rows={4}
                 className={styles.textarea}
@@ -188,15 +163,13 @@ export const AddExercise = ({ showModal, setShowModal, idTraining, exerciseToEdi
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Ex.: subir carga no próximo treino"
               />
-
-              {!!warning.notes && <p className={styles.warning}>{warning.notes}</p>}
             </div>
 
-            {!!warning.exercise && <p className={styles.warning}>{warning.exercise}</p>}
+            {!!warning && <p className={styles.warning}>{warning}</p>}
           </div>
 
           <div className={styles.buttons}>
-            <button className={styles.button} onClick={submitExercise} disabled={isSaveDisabled}>
+            <button className={styles.button} onClick={submitExercise}>
               {exerciseToEdit ? 'Salvar alterações' : 'Salvar'}
             </button>
 
