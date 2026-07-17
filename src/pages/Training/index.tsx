@@ -1,7 +1,8 @@
+import AddIcon from '@mui/icons-material/Add'
+import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { ExerciseCard, ModalDelete } from '../../components'
-import { AddIcon, DeleteIcon } from '../../components/Icons'
 import { useTraining, type Exercise } from '../../states'
 import { AddExercise } from '../AddExercise'
 import styles from './index.module.scss'
@@ -56,12 +57,7 @@ export const Training = ({ id, openExercise = false }: TrainingProps) => {
 
       setExerciseToEdit(null)
       setWarning('')
-
-      return navigate({
-        to: '/treino/$id',
-        params: { id: newTrainingId },
-        search: { openExercise: undefined },
-      })
+      return navigate({ to: '/treino/$id', params: { id: newTrainingId }, search: { openExercise: undefined } })
     }
 
     editTraining(trainingIdToPersist, { name: normalizedTrainingName })
@@ -138,17 +134,15 @@ export const Training = ({ id, openExercise = false }: TrainingProps) => {
       {!!id && (
         <section className={styles.actionsTraining}>
           <button className={styles.primaryButton} onClick={() => setShowModal(true)}>
-            <AddIcon />
-            Novo exercício
+            <AddIcon /> Novo exercício
           </button>
 
           <button
-            className={`${styles.iconButton} ${styles.dangerButton}`}
+            className={` ${styles.dangerButton}`}
             onClick={() => setShowDeleteTrainingModal(true)}
             aria-label={`Excluir treino ${trainingName}`}
           >
-            <DeleteIcon />
-            Deletar treino
+            <DeleteForeverIcon /> Deletar treino
           </button>
         </section>
       )}
@@ -235,14 +229,12 @@ export const Training = ({ id, openExercise = false }: TrainingProps) => {
         )}
       </section>
 
-      {showModal && (
-        <AddExercise
-          showModal={showModal}
-          setShowModal={handleCloseExerciseModal}
-          idTraining={id ?? ''}
-          exerciseToEdit={exerciseToEdit}
-        />
-      )}
+      <AddExercise
+        showModal={showModal}
+        setShowModal={handleCloseExerciseModal}
+        idTraining={id ?? ''}
+        exerciseToEdit={exerciseToEdit}
+      />
 
       <ModalDelete
         showModal={showDeleteTrainingModal}

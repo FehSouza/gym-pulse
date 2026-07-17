@@ -71,7 +71,7 @@
 
 .actionsTraining {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 12px;
   box-sizing: border-box;
   margin: 24px auto 0;
@@ -123,13 +123,14 @@
 
 .form {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 12px;
   width: 100%;
 }
 
 .inputContainer {
   display: flex;
+  flex: 1 1 100%;
   flex-direction: column;
   gap: 4px;
   width: 100%;
@@ -179,7 +180,7 @@
 .exerciseHeading {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .exerciseTitle {
@@ -196,8 +197,9 @@
 
 .primaryButton,
 .ghostButton,
-.iconButton {
+.dangerButton {
   display: flex;
+  flex: 1 1 calc(50% - 6px);
   justify-content: center;
   align-items: center;
   gap: 8px;
@@ -219,18 +221,11 @@
   &:disabled {
     opacity: 0.45;
     cursor: not-allowed;
-    background-color: #4283ff33;
   }
-}
-
-.primaryButton,
-.ghostButton {
-  flex: 1 1 100%;
 }
 
 .ghostButton {
   border: 1px solid #25313d;
-  background-color: transparent;
   color: var(--color-text-secondary);
 
   &:hover {
@@ -239,22 +234,8 @@
   }
 }
 
-.iconButton {
-  flex: 0 0 auto;
-  border: 1px solid transparent;
-  background-color: #4283ff1f;
-  width: 100%;
-  min-width: 42px;
-  color: var(--color-accent-primary-hover);
-
-  &:hover {
-    background-color: #4283ff33;
-  }
-}
-
 .dangerButton {
-  border-color: #ff4d4f40;
-  background-color: transparent;
+  border: 1px solid #ff4d4f40;
   color: var(--color-danger);
 
   &:hover {
