@@ -1,5 +1,11 @@
 @use './variables.scss';
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
   display: flex;
   flex-direction: column;
@@ -13,13 +19,9 @@ body {
   overflow-y: auto;
   color: var(--color-text-primary);
   font-weight: 400;
-  font-size: 16px;
+  font-size: 14px;
   font-family: 'Roboto', sans-serif;
   font-display: swap;
-
-  @media (max-width: 768px) {
-    font-size: 14px;
-  }
 }
 
 h1,
@@ -45,13 +47,9 @@ button {
   margin: 0;
   padding: 0;
   font-weight: 400;
-  font-size: 16px;
+  font-size: 14px;
   font-family: 'Roboto', sans-serif;
   font-display: swap;
-
-  @media (max-width: 768px) {
-    font-size: 14px;
-  }
 }
 
 button,
@@ -65,6 +63,10 @@ textarea {
   &::placeholder {
     color: var(--color-text-secondary);
   }
+}
+
+textarea {
+  resize: none;
 }
 
 input[type='number']::-webkit-inner-spin-button {
@@ -106,13 +108,8 @@ a {
 }
 
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-
-  @media (max-width: 768px) {
-    width: 0;
-    height: 0;
-  }
+  width: 0;
+  height: 0;
 }
 
 ::-webkit-scrollbar-track {
