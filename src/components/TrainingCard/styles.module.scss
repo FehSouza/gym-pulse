@@ -1,14 +1,14 @@
 .container {
   display: flex;
   transition-duration: 350ms;
-  border: 1px solid #25313d;
+  border: 1px solid var(--color-border-primary);
   border-radius: 8px;
-  background: linear-gradient(180deg, #071521 0%, #04111b 100%);
+  background: var(--gradient-surface-card);
   overflow: hidden;
 
   &:hover {
-    box-shadow: 0px 16px 36px #00000033;
-    border-color: #3d5165;
+    box-shadow: 0px 16px 36px var(--color-shadow-primary);
+    border-color: var(--color-border-primary-hover);
   }
 }
 
@@ -50,7 +50,7 @@
   align-items: center;
   transition-duration: 350ms;
   border-radius: 8px;
-  background-color: #4283ff1f;
+  background-color: var(--color-accent-soft);
   width: 42px;
   height: 42px;
   color: var(--color-accent-primary);

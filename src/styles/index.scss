@@ -57,7 +57,7 @@ input,
 textarea {
   transition-duration: 350ms;
   border: none;
-  background-color: transparent;
+  background-color: var(--color-transparent);
   color: var(--color-text-primary);
 
   &::placeholder {

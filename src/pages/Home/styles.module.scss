@@ -26,9 +26,9 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  border: 1px dashed #25313d;
+  border: 1px dashed var(--color-border-primary);
   border-radius: 8px;
-  background: linear-gradient(180deg, #071521 0%, #04111b 100%);
+  background: var(--gradient-surface-card);
   padding: 16px;
   width: 100%;
 }

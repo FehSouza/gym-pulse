@@ -69,9 +69,9 @@
 .textarea {
   transition-duration: 350ms;
   outline: none;
-  border: 1px solid #25313d;
+  border: 1px solid var(--color-border-primary);
   border-radius: 8px;
-  background-color: #010e18;
+  background-color: var(--color-surface-primary);
   padding: 8px 16px;
   min-width: 100%;
   min-height: 42px;
@@ -122,13 +122,13 @@
 }
 
 .cancelButton {
-  border: 1px solid #25313d;
-  background-color: transparent;
+  border: 1px solid var(--color-border-primary);
+  background-color: var(--color-transparent);
   color: var(--color-text-secondary);
 
   &:hover {
-    border-color: #3d5165;
-    background-color: transparent;
+    border-color: var(--color-border-primary-hover);
+    background-color: var(--color-transparent);
     color: var(--color-text-primary);
   }
 }
