@@ -1,5 +1,5 @@
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
-import { Modal } from '../Modal'
+import { Modal } from '..'
 import styles from './styles.module.scss'
 
 interface ModalDeleteProps {
