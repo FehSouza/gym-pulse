@@ -68,6 +68,11 @@ export const Training = ({ id, openExercise = false }: TrainingProps) => {
     setShowModal(true)
   }
 
+  const openCreateExerciseModal = () => {
+    setExerciseToEdit(null)
+    setShowModal(true)
+  }
+
   const handleCloseExerciseModal = (value: boolean) => {
     setShowModal(value)
 
@@ -132,7 +137,7 @@ export const Training = ({ id, openExercise = false }: TrainingProps) => {
 
       {!!id && (
         <section className={styles.actionsTraining}>
-          <button className={styles.primaryButton} onClick={() => setShowModal(true)}>
+          <button className={styles.primaryButton} onClick={openCreateExerciseModal}>
             <AddIcon /> Novo exercício
           </button>
 
@@ -229,6 +234,7 @@ export const Training = ({ id, openExercise = false }: TrainingProps) => {
       </section>
 
       <AddExercise
+        key={`${showModal}-${exerciseToEdit?.id ?? 'new'}`}
         showModal={showModal}
         setShowModal={handleCloseExerciseModal}
         idTraining={id ?? ''}
