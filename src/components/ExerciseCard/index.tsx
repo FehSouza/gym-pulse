@@ -2,7 +2,9 @@ import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
 import EditDocumentIcon from '@mui/icons-material/EditDocument'
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown'
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp'
+import { useState } from 'react'
 import type { Exercise } from '../../states'
+import { ModalWeightHistory } from '../ModalWeightHistory'
 import styles from './styles.module.scss'
 
 interface ExerciseCardProps {
@@ -24,45 +26,52 @@ export const ExerciseCard = ({
   openEditExerciseModal,
   setExerciseToDelete,
 }: ExerciseCardProps) => {
+  const [showModal, setShowModal] = useState(false)
+
+  const { id, name, sets, reps, weight, notes } = exercise
+
   return (
     <li className={styles.exerciseCard}>
       <div className={styles.exerciseCardHeader}>
         <span className={styles.exerciseIndex}>{index + 1}</span>
         <div className={styles.exerciseMainInfo}>
-          <h4 className={styles.exerciseName}>{exercise.name}</h4>
+          <h4 className={styles.exerciseName}>{name}</h4>
           <p className={styles.exerciseMeta}>
-            {exercise.sets === 1 ? '1 série' : `${exercise.sets} séries`} x{' '}
-            {exercise.reps === 1 ? '1 repetição' : `${exercise.reps} repetições`}
+            {sets === 1 ? '1 série' : `${sets} séries`} x {reps === 1 ? '1 repetição' : `${reps} repetições`}
           </p>
         </div>
       </div>
 
       <div className={styles.exerciseDetails}>
         <span className={styles.exerciseBadge}>
-          {exercise.weight?.[0]?.value ? `${exercise.weight[0].value} kg` : 'Sem carga definida'}
+          {weight?.[0]?.value ? `${weight[0].value} kg` : 'Sem carga definida'}
         </span>
 
-        <button className={styles.historyButton}>Histórico de cargas</button>
+        {!!weight?.length && (
+          <button className={styles.historyButton} onClick={() => setShowModal(true)}>
+            Histórico de carga
+          </button>
+        )}
       </div>
 
-      {!!exercise.notes && <p className={styles.exerciseNotes}>{exercise.notes}</p>}
+      {!!notes && <p className={styles.exerciseNotes}>{notes}</p>}
 
       <div className={styles.exerciseActions}>
         <div className={styles.reorderActions}>
           <button
             className={styles.iconButton}
-            onClick={() => moveExercise(selectedTrainingId, exercise.id, 'up')}
+            onClick={() => moveExercise(selectedTrainingId, id, 'up')}
             disabled={index === 0}
-            aria-label={`Mover ${exercise.name} para cima`}
+            aria-label={`Mover ${name} para cima`}
           >
             <KeyboardArrowUpIcon />
           </button>
 
           <button
             className={styles.iconButton}
-            onClick={() => moveExercise(selectedTrainingId, exercise.id, 'down')}
+            onClick={() => moveExercise(selectedTrainingId, id, 'down')}
             disabled={index === exercises.length - 1}
-            aria-label={`Mover ${exercise.name} para baixo`}
+            aria-label={`Mover ${name} para baixo`}
           >
             <KeyboardArrowDownIcon />
           </button>
@@ -72,7 +81,7 @@ export const ExerciseCard = ({
           <button
             className={styles.iconButton}
             onClick={() => openEditExerciseModal(exercise)}
-            aria-label={`Editar ${exercise.name}`}
+            aria-label={`Editar ${name}`}
           >
             <EditDocumentIcon />
           </button>
@@ -80,12 +89,14 @@ export const ExerciseCard = ({
           <button
             className={styles.iconButton}
             onClick={() => setExerciseToDelete(exercise)}
-            aria-label={`Remover ${exercise.name}`}
+            aria-label={`Remover ${name}`}
           >
             <DeleteForeverIcon />
           </button>
         </div>
       </div>
+
+      <ModalWeightHistory showModal={showModal} setShowModal={setShowModal} history={weight} />
     </li>
   )
 }
