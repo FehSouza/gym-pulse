@@ -20,12 +20,12 @@ export interface Training {
 interface TrainingState {
   training: Training[]
   addTraining: (newTraining: Training) => void
+  editTraining: (id: string, updatedTraining: Partial<Training>) => void
+  removeTraining: (id: string) => void
   addExercise: (trainingId: string, newExercise: Exercise) => void
   editExercise: (trainingId: string, exerciseId: string, updatedExercise: Exercise) => void
   removeExercise: (trainingId: string, exerciseId: string) => void
   moveExercise: (trainingId: string, exerciseId: string, direction: 'up' | 'down') => void
-  editTraining: (id: string, updatedTraining: Partial<Training>) => void
-  removeTraining: (id: string) => void
 }
 
 const readTrainingStorage = (): Training[] => {
@@ -33,11 +33,9 @@ const readTrainingStorage = (): Training[] => {
 
   try {
     const storedTraining = window.localStorage.getItem(TRAINING_STORAGE_KEY)
-
     if (!storedTraining) return []
 
     const parsedTraining = JSON.parse(storedTraining)
-
     return Array.isArray(parsedTraining) ? parsedTraining : []
   } catch {
     return []
@@ -46,10 +44,7 @@ const readTrainingStorage = (): Training[] => {
 
 export const useTraining = create<TrainingState>((set, get) => {
   const persistTraining = (training: Training[]) => {
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem(TRAINING_STORAGE_KEY, JSON.stringify(training))
-    }
-
+    if (typeof window !== 'undefined') window.localStorage.setItem(TRAINING_STORAGE_KEY, JSON.stringify(training))
     set({ training })
   }
 
@@ -58,6 +53,20 @@ export const useTraining = create<TrainingState>((set, get) => {
 
     addTraining: (newTraining) => {
       const updatedTraining = [...get().training, newTraining]
+
+      persistTraining(updatedTraining)
+    },
+
+    editTraining: (id, updatedTraining) => {
+      const updatedTrainingList = get().training.map((training) =>
+        training.id === id ? { ...training, ...updatedTraining } : training
+      )
+
+      persistTraining(updatedTrainingList)
+    },
+
+    removeTraining: (id) => {
+      const updatedTraining = get().training.filter((training) => training.id !== id)
 
       persistTraining(updatedTraining)
     },
@@ -120,20 +129,6 @@ export const useTraining = create<TrainingState>((set, get) => {
           exercises: reorderedExercises,
         }
       })
-
-      persistTraining(updatedTraining)
-    },
-
-    editTraining: (id, updatedTraining) => {
-      const updatedTrainingList = get().training.map((training) =>
-        training.id === id ? { ...training, ...updatedTraining } : training
-      )
-
-      persistTraining(updatedTrainingList)
-    },
-
-    removeTraining: (id) => {
-      const updatedTraining = get().training.filter((training) => training.id !== id)
 
       persistTraining(updatedTraining)
     },
