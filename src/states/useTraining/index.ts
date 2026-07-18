@@ -7,7 +7,10 @@ export interface Exercise {
   name: string
   sets: number
   reps: number
-  weight?: number
+  weight: {
+    value?: number
+    date?: string
+  }[]
   notes?: string
 }
 

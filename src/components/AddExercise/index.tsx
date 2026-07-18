@@ -16,7 +16,7 @@ export const AddExercise = ({ showModal, setShowModal, idTraining, exerciseToEdi
   const [name, setName] = useState(exerciseToEdit?.name ?? '')
   const [sets, setSets] = useState(exerciseToEdit ? String(exerciseToEdit.sets) : '')
   const [reps, setReps] = useState(exerciseToEdit ? String(exerciseToEdit.reps) : '')
-  const [weight, setWeight] = useState(exerciseToEdit?.weight ? String(exerciseToEdit.weight) : '')
+  const [weight, setWeight] = useState(exerciseToEdit?.weight?.[0]?.value ? String(exerciseToEdit.weight[0].value) : '')
   const [notes, setNotes] = useState(exerciseToEdit?.notes ?? '')
   const [warning, setWarning] = useState('')
 
@@ -54,12 +54,25 @@ export const AddExercise = ({ showModal, setShowModal, idTraining, exerciseToEdi
       return setTimeout(() => setWarning(''), 4000)
     }
 
+    const currentWeightHistory = exerciseToEdit?.weight ?? []
+    const currentWeightValue = currentWeightHistory[0]?.value
+    const nextWeightValue = normalizedWeight ? Number(normalizedWeight) : undefined
+
+    const updatedWeightHistory = (() => {
+      if (!exerciseToEdit)
+        return nextWeightValue !== undefined ? [{ value: nextWeightValue, date: new Date().toISOString() }] : []
+
+      if (nextWeightValue === undefined || currentWeightValue === nextWeightValue) return currentWeightHistory
+
+      return [{ value: nextWeightValue, date: new Date().toISOString() }, ...currentWeightHistory]
+    })()
+
     const exercisePayload = {
       id: exerciseToEdit?.id ?? crypto.randomUUID(),
       name: normalizedName,
       sets: Number(normalizedSets),
       reps: Number(normalizedReps),
-      weight: normalizedWeight ? Number(normalizedWeight) : undefined,
+      weight: updatedWeightHistory,
       notes: normalizedNotes || undefined,
     }
 

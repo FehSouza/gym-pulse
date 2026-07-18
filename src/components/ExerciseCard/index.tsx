@@ -38,7 +38,9 @@ export const ExerciseCard = ({
       </div>
 
       <div className={styles.exerciseDetails}>
-        <span className={styles.exerciseBadge}>{exercise.weight ? `${exercise.weight} kg` : 'Sem carga definida'}</span>
+        <span className={styles.exerciseBadge}>
+          {exercise.weight?.[0]?.value ? `${exercise.weight[0].value} kg` : 'Sem carga definida'}
+        </span>
 
         <button className={styles.historyButton}>Histórico de cargas</button>
       </div>
