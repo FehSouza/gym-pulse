@@ -1,0 +1,435 @@
+.container {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 24px;
+  box-sizing: border-box;
+  margin: 16px auto 32px;
+  padding: 0 16px;
+  width: 100%;
+  max-width: 720px;
+}
+
+.pageHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+}
+
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+}
+
+.heroCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.eyebrow,
+.summaryLabel {
+  color: var(--color-accent-primary-hover);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.title {
+  font-weight: 700;
+  font-size: 24px;
+}
+
+.supportingText,
+.exerciseRailCopy span,
+.weightHint,
+.weightFeedback,
+.notes,
+.summaryStat {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.heroActions,
+.emptyActions,
+.exerciseFooter {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+
+.heroActions {
+  align-items: stretch;
+  flex-direction: row;
+  min-width: 100%;
+  margin-top: 16px;
+}
+
+.heroActions > *,
+.emptyActions > *,
+.exerciseFooter > * {
+  width: 100%;
+}
+
+.emptyState {
+  border: 1px solid var(--color-border-primary);
+  border-radius: 8px;
+  background: var(--gradient-surface-card);
+  padding: 16px;
+}
+
+.emptyStateContent {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px dashed var(--color-border-primary);
+  border-radius: 8px;
+  background: var(--gradient-surface-card);
+  padding: 16px;
+  width: 100%;
+}
+
+.emptyTitle {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.link,
+.primaryButton,
+.secondaryButton,
+.ghostButton,
+.setButton {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  transition-duration: 350ms;
+  border-radius: 8px;
+  min-height: 42px;
+  font-weight: 700;
+}
+
+.link,
+.primaryButton,
+.secondaryButton,
+.ghostButton {
+  padding: 8px;
+  text-align: center;
+}
+
+.link,
+.primaryButton {
+  background-color: var(--color-accent-primary);
+
+  &:hover {
+    background-color: var(--color-accent-primary-hover);
+  }
+}
+
+.link {
+  width: 100%;
+}
+
+.primaryButton,
+.secondaryButton {
+  flex: 1 1 calc(50% - 6px);
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled,
+.ghostButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.secondaryButton,
+.ghostButton {
+  border: 1px solid var(--color-border-primary);
+  background-color: var(--color-transparent);
+}
+
+.secondaryButton {
+  color: var(--color-text-secondary);
+
+  &:hover {
+    border-color: var(--color-border-primary-hover);
+    color: var(--color-text-primary);
+  }
+}
+
+.ghostButton {
+  color: var(--color-text-primary);
+
+  &:hover {
+    border-color: var(--color-border-primary-hover);
+  }
+}
+
+.summaryCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 8px;
+  background: var(--gradient-surface-card);
+  padding: 16px;
+}
+
+.progressHeader,
+.exerciseHeader,
+.exerciseFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.progressMain {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.progressValue,
+.exerciseTitle {
+  font-weight: 700;
+}
+
+.progressValue {
+  font-size: 16px;
+}
+
+.progressBadge,
+.exerciseStatus,
+.metaBadge {
+  border-radius: 8px;
+  background-color: var(--color-surface-muted);
+  padding: 8px 12px;
+  color: var(--color-text-primary);
+  font-weight: 700;
+  font-size: 12px;
+}
+
+
+
+.progressSection {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.progressBar {
+  border-radius: 999px;
+  background-color: var(--color-surface-muted);
+  width: 100%;
+  height: 4px;
+  overflow: hidden;
+}
+
+.progressFill {
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-accent-primary) 0%, var(--color-accent-primary-hover) 100%);
+  height: 100%;
+}
+
+.progressStats {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+
+
+
+.summaryStats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.summaryDivider {
+  border-radius: 999px;
+  background-color: var(--color-border-primary);
+  width: 4px;
+  height: 4px;
+}
+
+.sessionLayout {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.exerciseRail,
+.exerciseCard {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 8px;
+  background: var(--gradient-surface-card);
+  padding: 16px;
+}
+
+.sectionHeading {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.exerciseRailList,
+.setsGrid {
+  display: grid;
+  gap: 12px;
+}
+
+
+.exerciseRailButton {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  border-radius: 8px;
+  gap: 12px;
+  width: 100%;
+  border: 1px solid var(--color-border-primary);
+  background-color: var(--color-surface-primary);
+  padding: 12px;
+
+  &:hover {
+    border-color: var(--color-border-primary-hover);
+  }
+}
+
+.exerciseRailButtonActive {
+  border-color: var(--color-accent-border);
+  background-color: var(--color-accent-soft);
+}
+
+
+
+.exerciseRailIndex {
+  display: flex;
+  flex: 0 0 42px;
+  justify-content: center;
+  align-items: center;
+  border-radius: 8px;
+  background-color: var(--color-accent-primary);
+  width: 42px;
+  height: 42px;
+  color: var(--color-background-primary);
+  font-weight: 700;
+}
+
+.exerciseRailCopy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+
+.exerciseName {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.exerciseMeta {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+
+
+.weightPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 8px;
+  background-color: var(--color-surface-primary);
+  padding: 16px;
+}
+
+.weightForm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.weightField {
+  display: flex;
+  flex: 1 1 220px;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.weightLabel,
+.setLabel {
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.weightInput {
+  transition-duration: 350ms;
+  outline: none;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 8px;
+  background-color: var(--color-surface-primary);
+  padding: 8px 16px;
+  min-height: 42px;
+
+  &:focus {
+    border-color: var(--color-accent-primary-hover);
+  }
+}
+
+.weightHint,
+.weightFeedback {
+  font-size: 13px;
+}
+
+.weightFeedback {
+  color: var(--color-accent-primary-hover);
+}
+
+.notes {
+  border-left: 3px solid var(--color-accent-primary);
+  background-color: var(--color-surface-primary);
+  padding: 12px 14px;
+}
+
+.setsSection {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.setsGrid {
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+}
+
+.setButton {
+  flex-direction: column;
+  border: 1px solid var(--color-border-primary);
+  background-color: var(--color-surface-primary);
+  padding: 12px;
+
+  &:hover {
+    border-color: var(--color-border-primary-hover);
+  }
+}
+
+.setButtonDone {
+  border-color: var(--color-accent-border);
+  background-color: var(--color-accent-soft);
+}
+
+.setLabel {
+  color: var(--color-text-secondary);
+}

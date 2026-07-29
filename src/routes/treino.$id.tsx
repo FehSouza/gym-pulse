@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { Outlet, createFileRoute, useRouterState } from '@tanstack/react-router'
 import { Training } from '../pages'
 
 export const Route = createFileRoute('/treino/$id')({
@@ -12,6 +12,11 @@ export const Route = createFileRoute('/treino/$id')({
 function RouteComponent() {
   const { id } = Route.useParams()
   const { openExercise } = Route.useSearch()
+  const isPlayRouteActive = useRouterState({
+    select: (state) => state.matches.some((match) => match.routeId === '/treino/$id/play'),
+  })
+
+  if (isPlayRouteActive) return <Outlet />
 
   return <Training key={id} id={id} openExercise={openExercise} />
 }

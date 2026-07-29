@@ -2,6 +2,23 @@ import { create } from 'zustand'
 
 const TRAINING_STORAGE_KEY = 'training-list'
 
+const formatDateKey = (date: Date) => {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+
+  return `${year}-${month}-${day}`
+}
+
+const getCurrentWeekKey = (referenceDate = new Date()) => {
+  const weekStart = new Date(referenceDate)
+
+  weekStart.setHours(0, 0, 0, 0)
+  weekStart.setDate(weekStart.getDate() - weekStart.getDay())
+
+  return formatDateKey(weekStart)
+}
+
 export interface Exercise {
   id: string
   name: string
@@ -14,21 +31,66 @@ export interface Exercise {
   notes?: string
 }
 
+export interface TrainingSession {
+  completedSetsByExerciseId: Record<string, boolean[]>
+  lastResetWeekKey: string
+}
+
 export interface Training {
   id: string
   name: string
   exercises: Exercise[]
+  session: TrainingSession
 }
+
+type TrainingDraft = Omit<Training, 'session'> & { session?: Partial<TrainingSession> }
 
 interface TrainingState {
   training: Training[]
-  addTraining: (newTraining: Training) => void
+  addTraining: (newTraining: TrainingDraft) => void
   editTraining: (id: string, updatedTraining: Partial<Training>) => void
   removeTraining: (id: string) => void
   addExercise: (trainingId: string, newExercise: Exercise) => void
   editExercise: (trainingId: string, exerciseId: string, updatedExercise: Exercise) => void
   removeExercise: (trainingId: string, exerciseId: string) => void
   moveExercise: (trainingId: string, exerciseId: string, direction: 'up' | 'down') => void
+  toggleExerciseSet: (trainingId: string, exerciseId: string, setIndex: number) => void
+  resetTrainingSession: (trainingId: string) => void
+  syncTrainingSession: (trainingId: string) => void
+}
+
+const normalizeTrainingSession = (
+  exercises: Exercise[],
+  session?: Partial<TrainingSession>,
+  options?: { resetCompletedSets?: boolean; weekKey?: string }
+): TrainingSession => {
+  const weekKey = options?.weekKey ?? session?.lastResetWeekKey ?? getCurrentWeekKey()
+
+  return {
+    completedSetsByExerciseId: Object.fromEntries(
+      exercises.map((exercise) => [
+        exercise.id,
+        Array.from({ length: exercise.sets }, (_, index) => {
+          if (options?.resetCompletedSets) return false
+          return session?.completedSetsByExerciseId?.[exercise.id]?.[index] ?? false
+        }),
+      ])
+    ),
+    lastResetWeekKey: weekKey,
+  }
+}
+
+const normalizeTraining = (training: TrainingDraft) => {
+  const currentWeekKey = getCurrentWeekKey()
+  const shouldResetForNewWeek = training.session?.lastResetWeekKey !== currentWeekKey
+
+  return {
+    ...training,
+    session: normalizeTrainingSession(training.exercises, training.session, {
+      weekKey: currentWeekKey,
+      resetCompletedSets: shouldResetForNewWeek,
+    }),
+  }
 }
 
 const readTrainingStorage = (): Training[] => {
@@ -39,7 +101,16 @@ const readTrainingStorage = (): Training[] => {
     if (!storedTraining) return []
 
     const parsedTraining = JSON.parse(storedTraining)
-    return Array.isArray(parsedTraining) ? parsedTraining : []
+
+    if (!Array.isArray(parsedTraining)) return []
+
+    const normalizedTraining = parsedTraining.map((training) => normalizeTraining(training))
+
+    if (JSON.stringify(parsedTraining) !== JSON.stringify(normalizedTraining)) {
+      window.localStorage.setItem(TRAINING_STORAGE_KEY, JSON.stringify(normalizedTraining))
+    }
+
+    return normalizedTraining
   } catch {
     return []
   }
@@ -55,14 +126,14 @@ export const useTraining = create<TrainingState>((set, get) => {
     training: readTrainingStorage(),
 
     addTraining: (newTraining) => {
-      const updatedTraining = [...get().training, newTraining]
+      const updatedTraining = [...get().training, normalizeTraining(newTraining)]
 
       persistTraining(updatedTraining)
     },
 
     editTraining: (id, updatedTraining) => {
       const updatedTrainingList = get().training.map((training) =>
-        training.id === id ? { ...training, ...updatedTraining } : training
+        training.id === id ? normalizeTraining({ ...training, ...updatedTraining }) : training
       )
 
       persistTraining(updatedTrainingList)
@@ -76,7 +147,12 @@ export const useTraining = create<TrainingState>((set, get) => {
 
     addExercise: (trainingId, newExercise) => {
       const updatedTraining = get().training.map((training) =>
-        training.id === trainingId ? { ...training, exercises: [...training.exercises, newExercise] } : training
+        training.id === trainingId
+          ? normalizeTraining({
+              ...training,
+              exercises: [...training.exercises, newExercise],
+            })
+          : training
       )
 
       persistTraining(updatedTraining)
@@ -85,12 +161,12 @@ export const useTraining = create<TrainingState>((set, get) => {
     editExercise: (trainingId, exerciseId, updatedExercise) => {
       const updatedTraining = get().training.map((training) =>
         training.id === trainingId
-          ? {
+          ? normalizeTraining({
               ...training,
               exercises: training.exercises.map((exercise) =>
                 exercise.id === exerciseId ? updatedExercise : exercise
               ),
-            }
+            })
           : training
       )
 
@@ -100,10 +176,10 @@ export const useTraining = create<TrainingState>((set, get) => {
     removeExercise: (trainingId, exerciseId) => {
       const updatedTraining = get().training.map((training) =>
         training.id === trainingId
-          ? {
+          ? normalizeTraining({
               ...training,
               exercises: training.exercises.filter((exercise) => exercise.id !== exerciseId),
-            }
+            })
           : training
       )
 
@@ -127,11 +203,71 @@ export const useTraining = create<TrainingState>((set, get) => {
 
         reorderedExercises.splice(targetIndex, 0, exerciseToMove)
 
-        return {
+        return normalizeTraining({
           ...training,
           exercises: reorderedExercises,
+        })
+      })
+
+      persistTraining(updatedTraining)
+    },
+
+    toggleExerciseSet: (trainingId, exerciseId, setIndex) => {
+      const updatedTraining = get().training.map((training) => {
+        if (training.id !== trainingId) return training
+
+        const exerciseSets = training.session.completedSetsByExerciseId[exerciseId]
+
+        if (!exerciseSets?.[setIndex] && exerciseSets?.[setIndex] !== false) return training
+
+        return {
+          ...training,
+          session: {
+            ...training.session,
+            completedSetsByExerciseId: {
+              ...training.session.completedSetsByExerciseId,
+              [exerciseId]: exerciseSets.map((value, index) => (index === setIndex ? !value : value)),
+            },
+          },
         }
       })
+
+      persistTraining(updatedTraining)
+    },
+
+    resetTrainingSession: (trainingId) => {
+      const updatedTraining = get().training.map((training) =>
+        training.id === trainingId
+          ? {
+              ...training,
+              session: normalizeTrainingSession(training.exercises, training.session, {
+                resetCompletedSets: true,
+                weekKey: getCurrentWeekKey(),
+              }),
+            }
+          : training
+      )
+
+      persistTraining(updatedTraining)
+    },
+
+    syncTrainingSession: (trainingId) => {
+      const currentWeekKey = getCurrentWeekKey()
+      const currentTraining = get().training.find((training) => training.id === trainingId)
+
+      if (!currentTraining || currentTraining.session.lastResetWeekKey === currentWeekKey) return
+
+      const updatedTraining = get().training.map((training) =>
+        training.id === trainingId
+          ? {
+              ...training,
+              session: normalizeTrainingSession(training.exercises, training.session, {
+                resetCompletedSets: true,
+                weekKey: currentWeekKey,
+              }),
+            }
+          : training
+      )
 
       persistTraining(updatedTraining)
     },

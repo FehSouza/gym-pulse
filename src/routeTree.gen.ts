@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as TreinoIndexRouteImport } from './routes/treino.index'
 import { Route as TreinoIdRouteImport } from './routes/treino.$id'
+import { Route as TreinoIdPlayRouteImport } from './routes/treino.$id.play'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,34 +29,42 @@ const TreinoIdRoute = TreinoIdRouteImport.update({
   path: '/treino/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TreinoIdPlayRoute = TreinoIdPlayRouteImport.update({
+  id: '/play',
+  path: '/play',
+  getParentRoute: () => TreinoIdRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/treino/$id': typeof TreinoIdRoute
+  '/treino/$id': typeof TreinoIdRouteWithChildren
   '/treino/': typeof TreinoIndexRoute
+  '/treino/$id/play': typeof TreinoIdPlayRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/treino/$id': typeof TreinoIdRoute
+  '/treino/$id': typeof TreinoIdRouteWithChildren
   '/treino': typeof TreinoIndexRoute
+  '/treino/$id/play': typeof TreinoIdPlayRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/treino/$id': typeof TreinoIdRoute
+  '/treino/$id': typeof TreinoIdRouteWithChildren
   '/treino/': typeof TreinoIndexRoute
+  '/treino/$id/play': typeof TreinoIdPlayRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/treino/$id' | '/treino/'
+  fullPaths: '/' | '/treino/$id' | '/treino/' | '/treino/$id/play'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/treino/$id' | '/treino'
-  id: '__root__' | '/' | '/treino/$id' | '/treino/'
+  to: '/' | '/treino/$id' | '/treino' | '/treino/$id/play'
+  id: '__root__' | '/' | '/treino/$id' | '/treino/' | '/treino/$id/play'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  TreinoIdRoute: typeof TreinoIdRoute
+  TreinoIdRoute: typeof TreinoIdRouteWithChildren
   TreinoIndexRoute: typeof TreinoIndexRoute
 }
 
@@ -82,12 +91,31 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TreinoIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/treino/$id/play': {
+      id: '/treino/$id/play'
+      path: '/play'
+      fullPath: '/treino/$id/play'
+      preLoaderRoute: typeof TreinoIdPlayRouteImport
+      parentRoute: typeof TreinoIdRoute
+    }
   }
 }
 
+interface TreinoIdRouteChildren {
+  TreinoIdPlayRoute: typeof TreinoIdPlayRoute
+}
+
+const TreinoIdRouteChildren: TreinoIdRouteChildren = {
+  TreinoIdPlayRoute: TreinoIdPlayRoute,
+}
+
+const TreinoIdRouteWithChildren = TreinoIdRoute._addFileChildren(
+  TreinoIdRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  TreinoIdRoute: TreinoIdRoute,
+  TreinoIdRoute: TreinoIdRouteWithChildren,
   TreinoIndexRoute: TreinoIndexRoute,
 }
 export const routeTree = rootRouteImport

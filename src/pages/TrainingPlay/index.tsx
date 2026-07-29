@@ -1,0 +1,342 @@
+import EditDocumentIcon from '@mui/icons-material/EditDocument'
+import RestartAltIcon from '@mui/icons-material/RestartAlt'
+import SaveIcon from '@mui/icons-material/Save'
+import SkipNextIcon from '@mui/icons-material/SkipNext'
+import SkipPreviousIcon from '@mui/icons-material/SkipPrevious'
+import { Link, useNavigate } from '@tanstack/react-router'
+import { useEffect, useState } from 'react'
+import { useTraining, type Exercise } from '../../states'
+import styles from './styles.module.scss'
+
+interface TrainingPlayProps {
+  id: string
+}
+
+export const TrainingPlay = ({ id }: TrainingPlayProps) => {
+  const navigate = useNavigate()
+
+  const { editExercise, toggleExerciseSet, resetTrainingSession, syncTrainingSession } = useTraining()
+
+  const currentTraining = useTraining((state) => state.training.find((item) => item.id === id))
+  const currentExercises = currentTraining?.exercises ?? []
+  const completedSetsByExerciseId = currentTraining?.session.completedSetsByExerciseId ?? {}
+
+  const [currentExerciseIndex, setCurrentExerciseIndex] = useState(0)
+  const [weightInputByExerciseId, setWeightInputByExerciseId] = useState<Record<string, string>>(() =>
+    Object.fromEntries(
+      currentExercises.map((exercise) => [
+        exercise.id,
+        exercise.weight?.[0]?.value ? String(exercise.weight[0].value) : '',
+      ])
+    )
+  )
+  const [weightFeedback, setWeightFeedback] = useState('')
+
+  const hasExercises = currentExercises.length > 0
+  const resolvedExerciseIndex = hasExercises ? Math.min(currentExerciseIndex, currentExercises.length - 1) : 0
+
+  const totalSets = currentExercises.reduce((sum, exercise) => sum + exercise.sets, 0)
+  const completedSetsCount = currentExercises.reduce(
+    (sum, exercise) => sum + (completedSetsByExerciseId[exercise.id]?.filter(Boolean).length ?? 0),
+    0
+  )
+  const completedExercisesCount = currentExercises.filter((exercise) => {
+    const completedSets = completedSetsByExerciseId[exercise.id]?.filter(Boolean).length ?? 0
+    return completedSets >= exercise.sets
+  }).length
+  const progress = totalSets ? Math.round((completedSetsCount / totalSets) * 100) : 0
+
+  useEffect(() => syncTrainingSession(id), [id, syncTrainingSession])
+
+  const toggleSet = (exerciseId: string, setIndex: number) => toggleExerciseSet(id, exerciseId, setIndex)
+
+  const saveWeight = (exercise: Exercise) => {
+    const nextWeightInput = weightInputByExerciseId[exercise.id]?.trim() ?? ''
+    const currentWeightHistory = exercise.weight ?? []
+    const currentWeightValue = currentWeightHistory[0]?.value
+    const nextWeightValue = nextWeightInput ? Number(nextWeightInput) : undefined
+
+    if (nextWeightInput && Number.isNaN(nextWeightValue)) {
+      setWeightFeedback('Informe uma carga valida para salvar.')
+      return
+    }
+
+    if (nextWeightValue === currentWeightValue) {
+      setWeightFeedback('Carga ja esta atualizada.')
+      return
+    }
+
+    const updatedWeightHistory = (() => {
+      if (nextWeightValue === undefined) return currentWeightHistory
+
+      return [{ value: nextWeightValue, date: new Date().toISOString() }, ...currentWeightHistory]
+    })()
+
+    editExercise(id, exercise.id, {
+      ...exercise,
+      weight: updatedWeightHistory,
+    })
+
+    setWeightInputByExerciseId((currentState) => ({
+      ...currentState,
+      [exercise.id]: nextWeightValue === undefined ? '' : String(nextWeightValue),
+    }))
+    setWeightFeedback('Carga salva no exercicio.')
+  }
+
+  const resetSession = () => {
+    resetTrainingSession(id)
+    setCurrentExerciseIndex(0)
+  }
+
+  if (!currentTraining) {
+    return (
+      <main className={styles.container}>
+        <section className={styles.pageHeader}>
+          <span className={styles.eyebrow}>Treino indisponível</span>
+          <h2 className={styles.title}>Modo treino</h2>
+          <p className={styles.supportingText}>Esse treino não está mais disponível para execução.</p>
+        </section>
+
+        <section className={styles.emptyState}>
+          <div className={styles.emptyStateContent}>
+            <p className={styles.emptyTitle}>Treino não encontrado</p>
+            <p className={styles.supportingText}>Volte para a tela inicial e escolha um treino válido.</p>
+            <Link to="/" className={styles.link}>
+              Voltar para a tela inicial
+            </Link>
+          </div>
+        </section>
+      </main>
+    )
+  }
+
+  if (!hasExercises) {
+    return (
+      <main className={styles.container}>
+        <section className={styles.pageHeader}>
+          <span className={styles.eyebrow}>Modo treino</span>
+          <h2 className={styles.title}>{currentTraining.name}</h2>
+          <p className={styles.supportingText}>Cadastre pelo menos um exercício antes de iniciar a sessão.</p>
+        </section>
+
+        <section className={styles.emptyState}>
+          <div className={styles.emptyStateContent}>
+            <p className={styles.emptyTitle}>Sem exercícios para executar</p>
+
+            <div className={styles.emptyActions}>
+              <Link to="/treino/$id" params={{ id }} search={{ openExercise: true }} className={styles.primaryButton}>
+                Adicionar exercício
+              </Link>
+
+              <Link
+                to="/treino/$id"
+                params={{ id }}
+                search={{ openExercise: undefined }}
+                className={styles.secondaryButton}
+              >
+                Voltar para edição
+              </Link>
+            </div>
+          </div>
+        </section>
+      </main>
+    )
+  }
+
+  const currentExercise = currentExercises[resolvedExerciseIndex]
+  const currentExerciseCompletedSets = completedSetsByExerciseId[currentExercise.id] ?? []
+  const completedSetsForCurrentExercise = currentExerciseCompletedSets.filter(Boolean).length
+  const isCurrentExerciseDone = completedSetsForCurrentExercise === currentExercise.sets
+  const currentWeightInput = weightInputByExerciseId[currentExercise.id] ?? ''
+
+  return (
+    <main className={styles.container}>
+      <section className={styles.pageHeader}>
+        <span className={styles.eyebrow}>Modo treino</span>
+        <h2 className={styles.title}>{currentTraining.name}</h2>
+        <p className={styles.supportingText}>Passe pelos exercícios na ordem e marque as séries conforme concluir.</p>
+
+        <div className={styles.heroActions}>
+          <Link to="/treino/$id" params={{ id }} search={{ openExercise: undefined }} className={styles.primaryButton}>
+            <EditDocumentIcon /> Editar treino
+          </Link>
+
+          <button className={styles.secondaryButton} onClick={resetSession}>
+            <RestartAltIcon /> Reiniciar sessão
+          </button>
+        </div>
+      </section>
+
+      <section className={styles.summaryCard}>
+        <div className={styles.progressMain}>
+          <p className={styles.eyebrow}>Progresso geral</p>
+          <h3 className={styles.supportingText}>{progress}% concluído</h3>
+        </div>
+
+        <div className={styles.progressSection}>
+          <div className={styles.progressBar} aria-hidden="true">
+            <div className={styles.progressFill} style={{ width: `${progress}%` }} />
+          </div>
+
+          <div className={styles.progressStats}>
+            <span className={styles.supportingText}>
+              {completedSetsCount}/{totalSets} séries
+            </span>
+            <span className={styles.supportingText}>
+              {completedExercisesCount}/{currentExercises.length} exercícios
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section className={styles.sessionLayout}>
+        <aside className={styles.exerciseRail}>
+          <div className={styles.progressMain}>
+            <h3 className={styles.eyebrow}>Fila do treino</h3>
+            <p className={styles.supportingText}>Toque para ir direto ao exercício desejado.</p>
+          </div>
+
+          <ul className={styles.exerciseRailList}>
+            {currentExercises.map((exercise, index) => {
+              const completedSets = completedSetsByExerciseId[exercise.id]?.filter(Boolean).length ?? 0
+              const isCompleted = completedSets === exercise.sets
+              const isActive = index === resolvedExerciseIndex
+              const id = exercise.id
+              const name = exercise.name
+              const sets = exercise.sets
+
+              return (
+                <li key={id}>
+                  <button
+                    className={`${styles.exerciseRailButton} ${isActive ? styles.exerciseRailButtonActive : ''}`.trim()}
+                    onClick={() => setCurrentExerciseIndex(index)}
+                  >
+                    <span className={styles.exerciseRailIndex}>{index + 1}</span>
+
+                    <span className={styles.exerciseRailCopy}>
+                      <strong className={styles.exerciseName}>{name}</strong>
+                      <span className={styles.exerciseMeta}>
+                        {completedSets}/{sets} séries {isCompleted ? 'concluídas' : 'marcadas'}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </aside>
+
+        <section className={styles.exerciseCard}>
+          <div className={styles.exerciseHeader}>
+            <div>
+              <p className={styles.summaryLabel}>Exercício {resolvedExerciseIndex + 1}</p>
+              <h3 className={styles.exerciseTitle}>{currentExercise.name}</h3>
+            </div>
+
+            <span className={styles.exerciseStatus}>{isCurrentExerciseDone ? 'Concluído' : 'Em andamento'}</span>
+          </div>
+
+          <div className={styles.exerciseMeta}>
+            <span className={styles.metaBadge}>
+              {currentExercise.sets === 1 ? '1 série' : `${currentExercise.sets} séries`} x{' '}
+              {currentExercise.reps === 1 ? '1 repetição' : `${currentExercise.reps} repetições`}
+            </span>
+          </div>
+
+          <div className={styles.weightPanel}>
+            <div className={styles.sectionHeading}>
+              <h4>Carga</h4>
+              <p className={styles.supportingText}>Ajuste a carga usada neste exercício enquanto treina.</p>
+            </div>
+
+            <div className={styles.weightForm}>
+              <label className={styles.weightField} htmlFor={`weight-${currentExercise.id}`}>
+                <span className={styles.weightLabel}>Carga em kg</span>
+                <input
+                  id={`weight-${currentExercise.id}`}
+                  className={styles.weightInput}
+                  type="number"
+                  min="0"
+                  step="0.5"
+                  value={currentWeightInput}
+                  onChange={(event) => {
+                    const value = event.target.value
+
+                    setWeightInputByExerciseId((currentState) => ({
+                      ...currentState,
+                      [currentExercise.id]: value,
+                    }))
+
+                    if (weightFeedback) setWeightFeedback('')
+                  }}
+                  placeholder="Ex.: 40"
+                />
+              </label>
+
+              <button className={styles.primaryButton} onClick={() => saveWeight(currentExercise)}>
+                <SaveIcon /> Salvar carga
+              </button>
+            </div>
+
+            <p className={styles.weightHint}>
+              {currentExercise.weight?.[0]?.value
+                ? `Ultima carga registrada: ${currentExercise.weight[0].value} kg`
+                : 'Nenhuma carga registrada ainda'}
+            </p>
+
+            {!!weightFeedback && <p className={styles.weightFeedback}>{weightFeedback}</p>}
+          </div>
+
+          {!!currentExercise.notes && <p className={styles.notes}>{currentExercise.notes}</p>}
+
+          <div className={styles.setsSection}>
+            <div className={styles.sectionHeading}>
+              <h4>Séries</h4>
+              <p className={styles.supportingText}>
+                {completedSetsForCurrentExercise} de {currentExercise.sets} concluídas neste exercício.
+              </p>
+            </div>
+
+            <div className={styles.setsGrid}>
+              {currentExerciseCompletedSets.map((isDone, index) => (
+                <button
+                  key={`${currentExercise.id}-${index}`}
+                  className={`${styles.setButton} ${isDone ? styles.setButtonDone : ''}`.trim()}
+                  onClick={() => toggleSet(currentExercise.id, index)}
+                  aria-pressed={isDone}
+                >
+                  <span className={styles.setLabel}>Série {index + 1}</span>
+                  <strong>{isDone ? 'Feita' : `${currentExercise.reps} reps`}</strong>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className={styles.exerciseFooter}>
+            <button
+              className={styles.secondaryButton}
+              onClick={() => setCurrentExerciseIndex((index) => Math.max(index - 1, 0))}
+              disabled={resolvedExerciseIndex === 0}
+            >
+              <SkipPreviousIcon /> Anterior
+            </button>
+
+            {resolvedExerciseIndex === currentExercises.length - 1 ? (
+              <button className={styles.primaryButton} onClick={() => navigate({ to: '/' })}>
+                {progress === 100 ? 'Encerrar sessão' : 'Voltar para home'}
+              </button>
+            ) : (
+              <button
+                className={styles.primaryButton}
+                onClick={() => setCurrentExerciseIndex((index) => Math.min(index + 1, currentExercises.length - 1))}
+              >
+                Próximo <SkipNextIcon />
+              </button>
+            )}
+          </div>
+        </section>
+      </section>
+    </main>
+  )
+}

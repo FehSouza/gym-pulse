@@ -1,5 +1,6 @@
 import AddIcon from '@mui/icons-material/Add'
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
+import PlayArrowIcon from '@mui/icons-material/PlayArrow'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { AddExercise, ExerciseCard, ModalDelete } from '../../components'
@@ -137,6 +138,18 @@ export const Training = ({ id, openExercise = false }: TrainingProps) => {
 
       {!!id && (
         <section className={styles.actionsTraining}>
+          {!!currentExercises?.length && (
+            <Link
+              to="/treino/$id/play"
+              params={{ id }}
+              search={{ openExercise: undefined }}
+              className={styles.primaryButton}
+            >
+              <PlayArrowIcon />
+              Iniciar treino
+            </Link>
+          )}
+
           <button className={styles.primaryButton} onClick={openCreateExerciseModal}>
             <AddIcon /> Novo exercício
           </button>
