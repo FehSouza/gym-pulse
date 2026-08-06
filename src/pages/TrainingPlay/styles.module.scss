@@ -190,8 +190,14 @@
 }
 
 .exerciseHeader {
+  position: sticky;
+  top: 64px;
   align-items: flex-start;
   gap: 16px;
+  z-index: 5;
+  box-shadow: 0px 0px 12px 2px #071521;
+  background: #071521;
+  padding: 16px 0;
 }
 
 .exerciseHeading {
@@ -284,6 +290,10 @@
   padding: 16px;
 }
 
+.exerciseCard {
+  padding-top: 0;
+}
+
 .sectionHeading {
   display: flex;
   flex-direction: column;
@@ -342,9 +352,14 @@
   font-size: 16px;
 }
 
-.exerciseMeta {
+.exerciseMeta,
+.exerciseMetaCard {
   color: var(--color-text-secondary);
   font-size: 14px;
+}
+
+.exerciseMetaCard {
+  margin-top: -16px;
 }
 
 .weightPanel {
@@ -442,7 +457,7 @@
   background-color: var(--color-background-primary);
   padding: 10px 12px;
   width: 100%;
-  min-height: 64px;
+  min-height: 42px;
   color: var(--color-text-primary);
   font-size: 14px;
 
@@ -463,10 +478,10 @@
 
 .setButton {
   flex-direction: column;
+  gap: 4px;
   border: 1px solid var(--color-border-primary);
   background-color: var(--color-surface-primary);
   padding: 8px;
-  gap: 4px;
 
   &:hover {
     border-color: var(--color-border-primary-hover);

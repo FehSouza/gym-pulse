@@ -273,7 +273,7 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
             <span className={styles.exerciseStatus}>{isCurrentExerciseDone ? 'Concluído' : 'Em andamento'}</span>
           </div>
 
-          <div className={styles.exerciseMeta}>
+          <div className={styles.exerciseMetaCard}>
             <span className={styles.metaBadge}>
               {currentExercise.sets === 1 ? '1 série' : `${currentExercise.sets} séries`} x{' '}
               {currentExercise.reps === 1 ? '1 repetição' : `${currentExercise.reps} repetições`}
@@ -341,7 +341,7 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
                 }))
               }
               placeholder="Ex.: aumentar a carga na próxima sessão"
-              rows={3}
+              rows={currentExercise.notes?.trim() ? 2 : 1}
             />
             <button className={styles.secondaryButton} onClick={saveNotes} disabled={isNotesSaveDisabled}>
               <SaveIcon /> Salvar observação
