@@ -1,3 +1,10 @@
 .header {
+  position: fixed;
+  z-index: 10;
+  top: 0;
+  right: 0;
+  left: 0;
+  background-color: var(--color-background-primary);
+  box-shadow: 0px 0px 12px 2px var(--color-background-primary);
   min-height: 64px;
 }
