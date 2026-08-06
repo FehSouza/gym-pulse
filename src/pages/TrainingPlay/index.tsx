@@ -57,12 +57,12 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
     const nextWeightValue = nextWeightInput ? Number(nextWeightInput) : undefined
 
     if (nextWeightInput && Number.isNaN(nextWeightValue)) {
-      setWeightFeedback('Informe uma carga valida para salvar.')
+      setWeightFeedback('Informe uma carga válida para salvar.')
       return
     }
 
     if (nextWeightValue === currentWeightValue) {
-      setWeightFeedback('Carga ja esta atualizada.')
+      setWeightFeedback('A carga já está atualizada.')
       return
     }
 
@@ -81,7 +81,7 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
       ...currentState,
       [exercise.id]: nextWeightValue === undefined ? '' : String(nextWeightValue),
     }))
-    setWeightFeedback('Carga salva no exercicio.')
+    setWeightFeedback('Carga salva no exercício.')
   }
 
   const resetSession = () => {
@@ -318,7 +318,7 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
 
             {resolvedExerciseIndex === currentExercises.length - 1 ? (
               <button className={styles.primaryButton} onClick={() => navigate({ to: '/' })}>
-                {progress === 100 ? 'Encerrar sessão' : 'Voltar para home'}
+                {progress === 100 ? 'Encerrar sessão' : 'Voltar para o início'}
               </button>
             ) : (
               <button
