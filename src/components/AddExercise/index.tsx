@@ -150,7 +150,7 @@ export const AddExercise = ({ showModal, setShowModal, idTraining, exerciseToEdi
 
             <div className={styles.inputContainer}>
               <label className={styles.label} htmlFor="weight">
-                Carga
+                Carga <span className={styles.optional}>(opcional)</span>
               </label>
               <input
                 className={styles.input}
@@ -165,7 +165,7 @@ export const AddExercise = ({ showModal, setShowModal, idTraining, exerciseToEdi
 
             <div className={styles.inputContainer}>
               <label className={styles.label} htmlFor="notes">
-                Observações
+                Observações <span className={styles.optional}>(opcional)</span>
               </label>
               <textarea
                 rows={4}
