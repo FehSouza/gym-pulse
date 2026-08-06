@@ -138,6 +138,10 @@ export const Training = ({ id, openExercise = false }: TrainingProps) => {
 
       {!!id && (
         <section className={styles.actionsTraining}>
+          <button className={styles.primaryButton} onClick={openCreateExerciseModal}>
+            <AddIcon /> Novo exercício
+          </button>
+
           {!!currentExercises?.length && (
             <Link
               to="/treino/$id/play"
@@ -149,10 +153,6 @@ export const Training = ({ id, openExercise = false }: TrainingProps) => {
               Iniciar treino
             </Link>
           )}
-
-          <button className={styles.primaryButton} onClick={openCreateExerciseModal}>
-            <AddIcon /> Novo exercício
-          </button>
 
           <button
             className={` ${styles.dangerButton}`}
@@ -243,6 +243,12 @@ export const Training = ({ id, openExercise = false }: TrainingProps) => {
               />
             ))}
           </ul>
+        )}
+
+        {!!id && (
+          <button className={styles.primaryButton} onClick={openCreateExerciseModal}>
+            <AddIcon /> Novo exercício
+          </button>
         )}
       </section>
 
