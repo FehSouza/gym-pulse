@@ -31,6 +31,9 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
     )
   )
   const [weightFeedback, setWeightFeedback] = useState('')
+  const [notesInputByExerciseId, setNotesInputByExerciseId] = useState<Record<string, string>>(() =>
+    Object.fromEntries(currentExercises.map((exercise) => [exercise.id, exercise.notes ?? '']))
+  )
 
   const hasExercises = currentExercises.length > 0
   const resolvedExerciseIndex = hasExercises ? Math.min(currentExerciseIndex, currentExercises.length - 1) : 0
@@ -149,6 +152,39 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
   const completedSetsForCurrentExercise = currentExerciseCompletedSets.filter(Boolean).length
   const isCurrentExerciseDone = completedSetsForCurrentExercise === currentExercise.sets
   const currentWeightInput = weightInputByExerciseId[currentExercise.id] ?? ''
+  const currentNotesInput = notesInputByExerciseId[currentExercise.id] ?? ''
+  const isNotesSaveDisabled = currentNotesInput.trim() === (currentExercise.notes ?? '').trim()
+
+  const addWeight = (amount: number) => {
+    const currentWeight = Number(currentExercise.weight?.[0]?.value) || 0
+    const nextWeightValue = currentWeight + amount
+    const updatedWeightHistory = [
+      { value: nextWeightValue, date: new Date().toISOString() },
+      ...(currentExercise.weight ?? []),
+    ]
+
+    editExercise(id, currentExercise.id, {
+      ...currentExercise,
+      weight: updatedWeightHistory,
+    })
+
+    setWeightInputByExerciseId((currentState) => ({
+      ...currentState,
+      [currentExercise.id]: String(nextWeightValue),
+    }))
+    setWeightFeedback('Carga salva no exercício.')
+  }
+
+  const saveNotes = () => {
+    const nextNotes = currentNotesInput.trim()
+
+    if (isNotesSaveDisabled) return
+
+    editExercise(id, currentExercise.id, {
+      ...currentExercise,
+      notes: nextNotes || undefined,
+    })
+  }
 
   return (
     <main className={styles.container}>
@@ -275,14 +311,42 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
               </label>
 
               <button className={styles.primaryButton} onClick={() => saveWeight(currentExercise)}>
-                <SaveIcon /> Salvar carga
+                <SaveIcon /> Salvar
               </button>
+            </div>
+
+            <div className={styles.weightPresets} aria-label="Adicionar carga">
+              {[1, 2, 5, 10].map((amount) => (
+                <button key={amount} className={styles.ghostButton} onClick={() => addWeight(amount)}>
+                  +{amount} kg
+                </button>
+              ))}
             </div>
 
             {!!weightFeedback && <p className={styles.weightFeedback}>{weightFeedback}</p>}
           </div>
 
-          {!!currentExercise.notes && <p className={styles.notes}>{currentExercise.notes}</p>}
+          <div className={styles.notesPanel}>
+            <label className={styles.sectionHeading} htmlFor={`notes-${currentExercise.id}`}>
+              <h4>Observações</h4>
+            </label>
+            <textarea
+              id={`notes-${currentExercise.id}`}
+              className={styles.notesInput}
+              value={currentNotesInput}
+              onChange={(event) =>
+                setNotesInputByExerciseId((currentState) => ({
+                  ...currentState,
+                  [currentExercise.id]: event.target.value,
+                }))
+              }
+              placeholder="Ex.: aumentar a carga na próxima sessão"
+              rows={3}
+            />
+            <button className={styles.secondaryButton} onClick={saveNotes} disabled={isNotesSaveDisabled}>
+              <SaveIcon /> Salvar observação
+            </button>
+          </div>
 
           <div className={styles.setsSection}>
             <div className={styles.sectionHeading}>

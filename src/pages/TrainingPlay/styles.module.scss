@@ -358,16 +358,23 @@
 }
 
 .weightForm {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
   gap: 12px;
 }
 
 .weightField {
   display: flex;
-  flex: 1 1 220px;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
+}
+
+.weightForm > .primaryButton {
+  flex: 0 0 auto;
+  align-self: end;
+  height: 42px;
 }
 
 .weightLabel,
@@ -390,6 +397,16 @@
   }
 }
 
+.weightPresets {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.weightPresets > * {
+  min-width: 0;
+}
+
 .weightHint,
 .weightFeedback {
   font-size: 13px;
@@ -403,6 +420,35 @@
   border-left: 3px solid var(--color-accent-primary);
   background-color: var(--color-surface-primary);
   padding: 12px 14px;
+}
+
+.notesPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-left: 3px solid var(--color-accent-primary);
+  background-color: var(--color-surface-primary);
+  padding: 12px 14px;
+}
+
+.notesPanel .sectionHeading {
+  gap: 0;
+}
+
+.notesInput {
+  outline: none;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 8px;
+  background-color: var(--color-background-primary);
+  padding: 10px 12px;
+  width: 100%;
+  min-height: 64px;
+  color: var(--color-text-primary);
+  font-size: 14px;
+
+  &:focus {
+    border-color: var(--color-accent-primary-hover);
+  }
 }
 
 .setsSection {
