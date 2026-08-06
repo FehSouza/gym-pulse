@@ -5,7 +5,7 @@
   gap: 24px;
   box-sizing: border-box;
   margin: 16px auto 32px;
-  padding: 0 16px;
+  padding: 0 16px 32px 16px;
   width: 100%;
   max-width: 720px;
 }
@@ -419,7 +419,7 @@
   flex-direction: column;
   border: 1px solid var(--color-border-primary);
   background-color: var(--color-surface-primary);
- padding: 8px;
+  padding: 8px;
   gap: 4px;
 
   &:hover {
