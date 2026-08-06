@@ -229,9 +229,9 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
 
         <section className={styles.exerciseCard}>
           <div className={styles.exerciseHeader}>
-            <div>
+            <div className={styles.exerciseHeading}>
               <p className={styles.summaryLabel}>Exercício {resolvedExerciseIndex + 1}</p>
-              <h3 className={styles.exerciseTitle}>{currentExercise.name}</h3>
+              <h3 className={styles.exerciseName}>{currentExercise.name}</h3>
             </div>
 
             <span className={styles.exerciseStatus}>{isCurrentExerciseDone ? 'Concluído' : 'Em andamento'}</span>
@@ -278,12 +278,6 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
                 <SaveIcon /> Salvar carga
               </button>
             </div>
-
-            <p className={styles.weightHint}>
-              {currentExercise.weight?.[0]?.value
-                ? `Ultima carga registrada: ${currentExercise.weight[0].value} kg`
-                : 'Nenhuma carga registrada ainda'}
-            </p>
 
             {!!weightFeedback && <p className={styles.weightFeedback}>{weightFeedback}</p>}
           </div>

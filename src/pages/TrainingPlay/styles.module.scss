@@ -64,10 +64,10 @@
 }
 
 .heroActions {
-  align-items: stretch;
   flex-direction: row;
-  min-width: 100%;
+  align-items: stretch;
   margin-top: 16px;
+  min-width: 100%;
 }
 
 .heroActions > *,
@@ -189,6 +189,17 @@
   gap: 12px;
 }
 
+.exerciseHeader {
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.exerciseHeading {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .progressMain {
   display: flex;
   flex-direction: column;
@@ -214,8 +225,6 @@
   font-weight: 700;
   font-size: 12px;
 }
-
-
 
 .progressSection {
   display: flex;
@@ -243,9 +252,6 @@
   align-items: center;
   gap: 10px;
 }
-
-
-
 
 .summaryStats {
   display: flex;
@@ -290,17 +296,16 @@
   gap: 12px;
 }
 
-
 .exerciseRailButton {
   display: flex;
   justify-content: flex-start;
   align-items: center;
-  border-radius: 8px;
   gap: 12px;
-  width: 100%;
   border: 1px solid var(--color-border-primary);
+  border-radius: 8px;
   background-color: var(--color-surface-primary);
   padding: 12px;
+  width: 100%;
 
   &:hover {
     border-color: var(--color-border-primary-hover);
@@ -311,8 +316,6 @@
   border-color: var(--color-accent-border);
   background-color: var(--color-accent-soft);
 }
-
-
 
 .exerciseRailIndex {
   display: flex;
@@ -343,8 +346,6 @@
   color: var(--color-text-secondary);
   font-size: 14px;
 }
-
-
 
 .weightPanel {
   display: flex;
@@ -418,7 +419,8 @@
   flex-direction: column;
   border: 1px solid var(--color-border-primary);
   background-color: var(--color-surface-primary);
-  padding: 12px;
+ padding: 8px;
+  gap: 4px;
 
   &:hover {
     border-color: var(--color-border-primary-hover);
