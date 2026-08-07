@@ -4,7 +4,7 @@ import SaveIcon from '@mui/icons-material/Save'
 import SkipNextIcon from '@mui/icons-material/SkipNext'
 import SkipPreviousIcon from '@mui/icons-material/SkipPrevious'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTraining, type Exercise } from '../../states'
 import styles from './styles.module.scss'
 
@@ -31,6 +31,8 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
     )
   )
   const [weightFeedback, setWeightFeedback] = useState('')
+  const [isExerciseHeaderSticky, setIsExerciseHeaderSticky] = useState(false)
+  const exerciseHeaderRef = useRef<HTMLDivElement>(null)
   const [notesInputByExerciseId, setNotesInputByExerciseId] = useState<Record<string, string>>(() =>
     Object.fromEntries(currentExercises.map((exercise) => [exercise.id, exercise.notes ?? '']))
   )
@@ -50,6 +52,21 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
   const progress = totalSets ? Math.round((completedSetsCount / totalSets) * 100) : 0
 
   useEffect(() => syncTrainingSession(id), [id, syncTrainingSession])
+
+  useEffect(() => {
+    const updateStickyState = () => {
+      const headerTop = exerciseHeaderRef.current?.getBoundingClientRect().top
+
+      if (headerTop === undefined) return
+
+      setIsExerciseHeaderSticky(headerTop <= 64)
+    }
+
+    updateStickyState()
+    window.addEventListener('scroll', updateStickyState, { passive: true })
+
+    return () => window.removeEventListener('scroll', updateStickyState)
+  }, [])
 
   const toggleSet = (exerciseId: string, setIndex: number) => toggleExerciseSet(id, exerciseId, setIndex)
 
@@ -264,7 +281,10 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
         </aside>
 
         <section className={styles.exerciseCard}>
-          <div className={styles.exerciseHeader}>
+          <div
+            ref={exerciseHeaderRef}
+            className={`${styles.exerciseHeader} ${isExerciseHeaderSticky ? styles.exerciseHeaderSticky : ''}`.trim()}
+          >
             <div className={styles.exerciseHeading}>
               <p className={styles.summaryLabel}>Exercício {resolvedExerciseIndex + 1}</p>
               <h3 className={styles.exerciseName}>{currentExercise.name}</h3>
