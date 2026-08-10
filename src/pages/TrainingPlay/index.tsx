@@ -36,6 +36,13 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
   const [notesInputByExerciseId, setNotesInputByExerciseId] = useState<Record<string, string>>(() =>
     Object.fromEntries(currentExercises.map((exercise) => [exercise.id, exercise.notes ?? '']))
   )
+  const [targetInputByExerciseId, setTargetInputByExerciseId] = useState<
+    Record<string, { sets: string; reps: string }>
+  >(() =>
+    Object.fromEntries(
+      currentExercises.map((exercise) => [exercise.id, { sets: String(exercise.sets), reps: String(exercise.reps) }])
+    )
+  )
 
   const hasExercises = currentExercises.length > 0
   const resolvedExerciseIndex = hasExercises ? Math.min(currentExerciseIndex, currentExercises.length - 1) : 0
@@ -69,6 +76,28 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
   }, [])
 
   const toggleSet = (exerciseId: string, setIndex: number) => toggleExerciseSet(id, exerciseId, setIndex)
+
+  const saveExerciseTarget = (exercise: Exercise, field: 'sets' | 'reps', value: string) => {
+    const nextValue = Number(value)
+
+    if (!Number.isInteger(nextValue) || nextValue < 1) {
+      setTargetInputByExerciseId((currentState) => ({
+        ...currentState,
+        [exercise.id]: { ...currentState[exercise.id], [field]: String(exercise[field]) },
+      }))
+      return
+    }
+
+    editExercise(id, exercise.id, { ...exercise, [field]: nextValue })
+    setTargetInputByExerciseId((currentState) => ({
+      ...currentState,
+      [exercise.id]: { ...currentState[exercise.id], [field]: String(nextValue) },
+    }))
+  }
+
+  const adjustExerciseTarget = (exercise: Exercise, field: 'sets' | 'reps', amount: number) => {
+    saveExerciseTarget(exercise, field, String(Math.max(1, exercise[field] + amount)))
+  }
 
   const saveWeight = (exercise: Exercise) => {
     const nextWeightInput = weightInputByExerciseId[exercise.id]?.trim() ?? ''
@@ -171,6 +200,10 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
   const currentWeightInput = weightInputByExerciseId[currentExercise.id] ?? ''
   const currentNotesInput = notesInputByExerciseId[currentExercise.id] ?? ''
   const isNotesSaveDisabled = currentNotesInput.trim() === (currentExercise.notes ?? '').trim()
+  const currentTargetInput = targetInputByExerciseId[currentExercise.id] ?? {
+    sets: String(currentExercise.sets),
+    reps: String(currentExercise.reps),
+  }
 
   const addWeight = (amount: number) => {
     const currentWeight = Number(currentExercise.weight?.[0]?.value) || 0
@@ -294,21 +327,82 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
           </div>
 
           <div className={styles.exerciseMetaCard}>
-            <span className={styles.metaBadge}>
-              {currentExercise.sets === 1 ? '1 série' : `${currentExercise.sets} séries`} x{' '}
-              {currentExercise.reps === 1 ? '1 repetição' : `${currentExercise.reps} repetições`}
-            </span>
+            <div className={styles.targetControl}>
+              <span className={styles.targetLabel}>Séries</span>
+              <div className={styles.targetActions}>
+                <button
+                  className={styles.targetButton}
+                  onClick={() => adjustExerciseTarget(currentExercise, 'sets', -1)}
+                  aria-label="Diminuir séries"
+                >
+                  −
+                </button>
+                <input
+                  className={styles.targetInput}
+                  type="number"
+                  min="1"
+                  value={currentTargetInput.sets}
+                  onChange={(event) =>
+                    setTargetInputByExerciseId((currentState) => ({
+                      ...currentState,
+                      [currentExercise.id]: { ...currentTargetInput, sets: event.target.value },
+                    }))
+                  }
+                  onBlur={(event) => saveExerciseTarget(currentExercise, 'sets', event.target.value)}
+                  aria-label="Quantidade de séries"
+                />
+                <button
+                  className={styles.targetButton}
+                  onClick={() => adjustExerciseTarget(currentExercise, 'sets', 1)}
+                  aria-label="Aumentar séries"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            <div className={styles.targetControl}>
+              <span className={styles.targetLabel}>Repetições</span>
+              <div className={styles.targetActions}>
+                <button
+                  className={styles.targetButton}
+                  onClick={() => adjustExerciseTarget(currentExercise, 'reps', -1)}
+                  aria-label="Diminuir repetições"
+                >
+                  −
+                </button>
+                <input
+                  className={styles.targetInput}
+                  type="number"
+                  min="1"
+                  value={currentTargetInput.reps}
+                  onChange={(event) =>
+                    setTargetInputByExerciseId((currentState) => ({
+                      ...currentState,
+                      [currentExercise.id]: { ...currentTargetInput, reps: event.target.value },
+                    }))
+                  }
+                  onBlur={(event) => saveExerciseTarget(currentExercise, 'reps', event.target.value)}
+                  aria-label="Quantidade de repetições"
+                />
+                <button
+                  className={styles.targetButton}
+                  onClick={() => adjustExerciseTarget(currentExercise, 'reps', 1)}
+                  aria-label="Aumentar repetições"
+                >
+                  +
+                </button>
+              </div>
+            </div>
           </div>
 
           <div className={styles.weightPanel}>
             <div className={styles.sectionHeading}>
-              <h4>Carga</h4>
-              <p className={styles.supportingText}>Ajuste a carga usada neste exercício enquanto treina.</p>
+              <h4>Carga - kg</h4>
             </div>
 
             <div className={styles.weightForm}>
               <label className={styles.weightField} htmlFor={`weight-${currentExercise.id}`}>
-                <span className={styles.weightLabel}>Carga em kg</span>
                 <input
                   id={`weight-${currentExercise.id}`}
                   className={styles.weightInput}
