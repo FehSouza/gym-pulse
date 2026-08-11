@@ -215,6 +215,7 @@
 
 .exerciseHeading {
   display: flex;
+  min-width: 0;
   flex-direction: column;
   gap: 4px;
 }
@@ -243,6 +244,11 @@
   color: var(--color-text-primary);
   font-weight: 700;
   font-size: 12px;
+}
+
+.exerciseStatus {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .progressSection {
@@ -387,8 +393,7 @@
 
 .targetLabel {
   color: var(--color-text-secondary);
-  font-weight: 700;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .targetActions {
@@ -399,14 +404,14 @@
 
 .targetButton {
   display: flex;
-  flex: 0 0 32px;
+  flex: 0 0 42px;
   justify-content: center;
   align-items: center;
   border: 1px solid var(--color-border-primary);
   border-radius: 6px;
   background-color: var(--color-surface-muted);
-  width: 32px;
-  height: 32px;
+  width: 42px;
+  height: 42px;
   color: var(--color-text-primary);
   font-weight: 700;
   font-size: 18px;
@@ -424,7 +429,7 @@
   padding: 4px 8px;
   width: 100%;
   min-width: 0;
-  height: 32px;
+  height: 42px;
   color: var(--color-text-primary);
   text-align: center;
 

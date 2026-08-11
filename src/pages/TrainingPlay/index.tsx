@@ -75,6 +75,14 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
     return () => window.removeEventListener('scroll', updateStickyState)
   }, [])
 
+  useEffect(() => {
+    if (!weightFeedback) return
+
+    const timeoutId = window.setTimeout(() => setWeightFeedback(''), 4000)
+
+    return () => window.clearTimeout(timeoutId)
+  }, [weightFeedback])
+
   const toggleSet = (exerciseId: string, setIndex: number) => toggleExerciseSet(id, exerciseId, setIndex)
 
   const saveExerciseTarget = (exercise: Exercise, field: 'sets' | 'reps', value: string) => {
