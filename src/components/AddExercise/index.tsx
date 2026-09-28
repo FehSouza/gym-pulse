@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Modal } from '..'
 import { useTraining, type Exercise } from '../../states'
+import { Input, Textarea } from '../../ui'
 import styles from './styles.module.scss'
 
 interface AddExerciseProps {
@@ -13,9 +14,11 @@ interface AddExerciseProps {
 export const AddExercise = ({ showModal, setShowModal, idTraining, exerciseToEdit = null }: AddExerciseProps) => {
   const { training, addExercise, editExercise } = useTraining()
 
+  const [exerciseType, setExerciseType] = useState(exerciseToEdit?.type ?? 'Força')
   const [name, setName] = useState(exerciseToEdit?.name ?? '')
   const [sets, setSets] = useState(exerciseToEdit ? String(exerciseToEdit.sets) : '')
   const [reps, setReps] = useState(exerciseToEdit ? String(exerciseToEdit.reps) : '')
+  const [duration, setDuration] = useState(exerciseToEdit?.duration ?? '')
   const [weight, setWeight] = useState(exerciseToEdit?.weight?.[0]?.value ? String(exerciseToEdit.weight[0].value) : '')
   const [notes, setNotes] = useState(exerciseToEdit?.notes ?? '')
   const [warning, setWarning] = useState('')
@@ -32,13 +35,18 @@ export const AddExercise = ({ showModal, setShowModal, idTraining, exerciseToEdi
       return setTimeout(() => setWarning(''), 4000)
     }
 
-    if (!normalizedSets) {
+    if (exerciseType === 'Força' && !normalizedSets) {
       setWarning('O número de séries é obrigatório.')
       return setTimeout(() => setWarning(''), 4000)
     }
 
-    if (!normalizedReps) {
+    if (exerciseType === 'Força' && !normalizedReps) {
       setWarning('O número de repetições é obrigatório.')
+      return setTimeout(() => setWarning(''), 4000)
+    }
+
+    if (exerciseType === 'Cardio' && !duration.trim()) {
+      setWarning('A duração é obrigatória.')
       return setTimeout(() => setWarning(''), 4000)
     }
 
@@ -56,7 +64,11 @@ export const AddExercise = ({ showModal, setShowModal, idTraining, exerciseToEdi
 
     const currentWeightHistory = exerciseToEdit?.weight ?? []
     const currentWeightValue = currentWeightHistory[0]?.value
-    const nextWeightValue = normalizedWeight ? Number(normalizedWeight) : undefined
+    const nextWeightValue = normalizedWeight
+      ? exerciseType === 'Força'
+        ? Number(normalizedWeight)
+        : normalizedWeight
+      : undefined
 
     const updatedWeightHistory = (() => {
       if (!exerciseToEdit)
@@ -68,10 +80,12 @@ export const AddExercise = ({ showModal, setShowModal, idTraining, exerciseToEdi
     })()
 
     const exercisePayload = {
+      type: exerciseType,
       id: exerciseToEdit?.id ?? crypto.randomUUID(),
       name: normalizedName,
       sets: Number(normalizedSets),
       reps: Number(normalizedReps),
+      duration: duration.trim(),
       weight: updatedWeightHistory,
       notes: normalizedNotes || undefined,
     }
@@ -79,9 +93,11 @@ export const AddExercise = ({ showModal, setShowModal, idTraining, exerciseToEdi
     if (exerciseToEdit) editExercise(idTraining, exerciseToEdit.id, exercisePayload)
     if (!exerciseToEdit) addExercise(idTraining, exercisePayload)
 
+    setExerciseType('Força')
     setName('')
     setSets('')
     setReps('')
+    setDuration('')
     setWeight('')
     setNotes('')
     setWarning('')
@@ -102,81 +118,83 @@ export const AddExercise = ({ showModal, setShowModal, idTraining, exerciseToEdi
         <div className={styles.formCard}>
           <div className={styles.form}>
             <div className={styles.inputContainer}>
-              <label className={styles.label} htmlFor="name">
-                Nome do exercício
-              </label>
-              <input
-                className={styles.input}
-                type="text"
-                name="name"
-                id="name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Ex.: Agachamento, Supino reto"
-              />
+              <label className={styles.label}>Tipo do exercício</label>
+
+              <ul className={styles.exerciseTypeList}>
+                <li
+                  className={[styles.exerciseTypeItem, exerciseType === 'Força' ? styles.active : ''].join(' ')}
+                  onClick={() => setExerciseType('Força')}
+                >
+                  Força
+                </li>
+                <li
+                  className={[styles.exerciseTypeItem, exerciseType === 'Cardio' ? styles.active : ''].join(' ')}
+                  onClick={() => setExerciseType('Cardio')}
+                >
+                  Cardio
+                </li>
+              </ul>
             </div>
 
-            <div className={styles.row}>
-              <div className={`${styles.inputContainer} ${styles.setsContainer}`}>
-                <label className={styles.label} htmlFor="sets">
-                  Séries
-                </label>
-                <input
-                  className={styles.input}
-                  type="number"
+            <Input
+              label="Nome do exercício"
+              name="name"
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder={exerciseType === 'Força' ? 'Ex.: agachamento, supino reto' : 'Ex.: corrida, ciclismo'}
+            />
+
+            {exerciseType === 'Força' && (
+              <div className={styles.row}>
+                <Input
+                  label="Séries"
                   name="sets"
-                  id="sets"
+                  type="number"
                   value={sets}
                   onChange={(e) => setSets(e.target.value)}
                   placeholder="Ex.: 4"
                 />
-              </div>
 
-              <div className={`${styles.inputContainer} ${styles.repsContainer}`}>
-                <label className={styles.label} htmlFor="reps">
-                  Repetições
-                </label>
-                <input
-                  className={styles.input}
-                  type="number"
+                <Input
+                  label="Repetições"
                   name="reps"
-                  id="reps"
+                  type="number"
                   value={reps}
                   onChange={(e) => setReps(e.target.value)}
                   placeholder="Ex.: 12"
                 />
               </div>
-            </div>
+            )}
 
-            <div className={styles.inputContainer}>
-              <label className={styles.label} htmlFor="weight">
-                Carga <span className={styles.optional}>(opcional)</span>
-              </label>
-              <input
-                className={styles.input}
-                type="number"
-                name="weight"
-                id="weight"
-                value={weight}
-                onChange={(e) => setWeight(e.target.value)}
-                placeholder="Ex.: 40 kg"
+            {exerciseType === 'Cardio' && (
+              <Input
+                label={'Duração'}
+                name="duration"
+                type="text"
+                value={duration}
+                onChange={(e) => setDuration(e.target.value)}
+                placeholder="Ex.: 30 min"
               />
-            </div>
+            )}
 
-            <div className={styles.inputContainer}>
-              <label className={styles.label} htmlFor="notes">
-                Observações <span className={styles.optional}>(opcional)</span>
-              </label>
-              <textarea
-                rows={4}
-                className={styles.textarea}
-                name="notes"
-                id="notes"
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder="Ex.: subir carga no próximo treino"
-              />
-            </div>
+            <Input
+              label={exerciseType === 'Força' ? 'Carga' : 'Intensidade'}
+              name="weight"
+              type={exerciseType === 'Força' ? 'number' : 'text'}
+              value={weight}
+              onChange={(e) => setWeight(e.target.value)}
+              placeholder={exerciseType === 'Força' ? 'Ex.: 40 kg' : 'Ex.: alta, média, baixa, 7 km/h'}
+            />
+
+            <Textarea
+              label="Observações"
+              optionalLabel="(opcional)"
+              name="notes"
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Ex.: subir carga no próximo treino"
+            />
 
             {!!warning && <p className={styles.warning}>{warning}</p>}
           </div>

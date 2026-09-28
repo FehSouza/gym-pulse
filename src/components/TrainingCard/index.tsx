@@ -11,36 +11,19 @@ export const TrainingCard = ({ item }: { item: Training }) => {
   const hasExercises = !!exercises?.length
   const quantityExercises = exercises?.length || 0
 
-  const progress = exercises.reduce(
-    (acc, exercise) => {
-      const completedSets = item.session.completedSetsByExerciseId[exercise.id]?.filter(Boolean).length ?? 0
-      const completedExercises = completedSets >= exercise.sets ? acc.completedExercises + 1 : acc.completedExercises
+  const completedExercises = exercises.filter((exercise) => {
+    const completedSets = item.session.completedSetsByExerciseId[exercise.id]?.filter(Boolean).length ?? 0
+    const targetSets = exercise.type === 'Cardio' ? 1 : exercise.sets
 
-      return {
-        totalSets: acc.totalSets + exercise.sets,
-        completedSets: acc.completedSets + completedSets,
-        completedExercises,
-      }
-    },
-    { totalSets: 0, completedSets: 0, completedExercises: 0 }
-  )
-
-  const weeklyProgress = progress.totalSets ? Math.round((progress.completedSets / progress.totalSets) * 100) : 0
+    return completedSets >= targetSets
+  }).length
+  const weeklyProgress = quantityExercises ? Math.round((completedExercises / quantityExercises) * 100) : 0
 
   return (
     <li className={styles.container}>
       <div className={styles.header}>
         <div className={styles.infos}>
           <h3 className={styles.name}>{name}</h3>
-
-          {!hasExercises && <p className={styles.exercises}>Nenhum exercício cadastrado</p>}
-
-          {hasExercises && (
-            <p className={styles.exercises}>
-              {quantityExercises === 1 && '1 exercício cadastrado'}
-              {quantityExercises > 1 && `${quantityExercises} exercícios cadastrados`}
-            </p>
-          )}
         </div>
 
         <div className={styles.actions}>
@@ -66,22 +49,21 @@ export const TrainingCard = ({ item }: { item: Training }) => {
         </div>
       </div>
 
+      {!hasExercises && <p className={styles.exercises}>Nenhum exercício cadastrado</p>}
+
       {hasExercises && (
         <div className={styles.progressSection}>
           <div
             className={styles.progressBar}
             aria-hidden="true"
-            title={`${progress.completedSets}/${progress.totalSets} séries concluídas na semana`}
+            title={`${completedExercises}/${quantityExercises} exercícios concluídos na semana`}
           >
             <div className={styles.progressFill} style={{ width: `${weeklyProgress}%` }} />
           </div>
 
           <div className={styles.progressStats}>
             <span className={styles.progressText}>
-              {progress.completedSets}/{progress.totalSets} séries
-            </span>
-            <span className={styles.progressText}>
-              {progress.completedExercises}/{quantityExercises} exercícios
+              {completedExercises}/{quantityExercises} exercícios concluídos
             </span>
           </div>
         </div>

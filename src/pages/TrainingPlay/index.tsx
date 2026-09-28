@@ -26,7 +26,7 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
     Object.fromEntries(
       currentExercises.map((exercise) => [
         exercise.id,
-        exercise.weight?.[0]?.value ? String(exercise.weight[0].value) : '',
+        exercise.weight?.[0]?.value !== undefined ? String(exercise.weight[0].value) : '',
       ])
     )
   )
@@ -47,16 +47,11 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
   const hasExercises = currentExercises.length > 0
   const resolvedExerciseIndex = hasExercises ? Math.min(currentExerciseIndex, currentExercises.length - 1) : 0
 
-  const totalSets = currentExercises.reduce((sum, exercise) => sum + exercise.sets, 0)
-  const completedSetsCount = currentExercises.reduce(
-    (sum, exercise) => sum + (completedSetsByExerciseId[exercise.id]?.filter(Boolean).length ?? 0),
-    0
-  )
   const completedExercisesCount = currentExercises.filter((exercise) => {
     const completedSets = completedSetsByExerciseId[exercise.id]?.filter(Boolean).length ?? 0
-    return completedSets >= exercise.sets
+    return completedSets >= (exercise.type === 'Cardio' ? 1 : exercise.sets)
   }).length
-  const progress = totalSets ? Math.round((completedSetsCount / totalSets) * 100) : 0
+  const progress = currentExercises.length ? Math.round((completedExercisesCount / currentExercises.length) * 100) : 0
 
   useEffect(() => syncTrainingSession(id), [id, syncTrainingSession])
 
@@ -111,9 +106,13 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
     const nextWeightInput = weightInputByExerciseId[exercise.id]?.trim() ?? ''
     const currentWeightHistory = exercise.weight ?? []
     const currentWeightValue = currentWeightHistory[0]?.value
-    const nextWeightValue = nextWeightInput ? Number(nextWeightInput) : undefined
+    const nextWeightValue = nextWeightInput
+      ? exercise.type === 'Força'
+        ? Number(nextWeightInput)
+        : nextWeightInput
+      : undefined
 
-    if (nextWeightInput && Number.isNaN(nextWeightValue)) {
+    if (exercise.type === 'Força' && nextWeightInput && Number.isNaN(nextWeightValue)) {
       setWeightFeedback('Informe uma carga válida para salvar.')
       return
     }
@@ -138,7 +137,7 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
       ...currentState,
       [exercise.id]: nextWeightValue === undefined ? '' : String(nextWeightValue),
     }))
-    setWeightFeedback('Carga salva no exercício.')
+    setWeightFeedback(`${exercise.type === 'Força' ? 'Carga' : 'Intensidade'} salva no exercício.`)
   }
 
   const resetSession = () => {
@@ -204,7 +203,8 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
   const currentExercise = currentExercises[resolvedExerciseIndex]
   const currentExerciseCompletedSets = completedSetsByExerciseId[currentExercise.id] ?? []
   const completedSetsForCurrentExercise = currentExerciseCompletedSets.filter(Boolean).length
-  const isCurrentExerciseDone = completedSetsForCurrentExercise === currentExercise.sets
+  const isCurrentExerciseDone =
+    completedSetsForCurrentExercise >= (currentExercise.type === 'Cardio' ? 1 : currentExercise.sets)
   const currentWeightInput = weightInputByExerciseId[currentExercise.id] ?? ''
   const currentNotesInput = notesInputByExerciseId[currentExercise.id] ?? ''
   const isNotesSaveDisabled = currentNotesInput.trim() === (currentExercise.notes ?? '').trim()
@@ -273,14 +273,9 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
             <div className={styles.progressFill} style={{ width: `${progress}%` }} />
           </div>
 
-          <div className={styles.progressStats}>
-            <span className={styles.supportingText}>
-              {completedSetsCount}/{totalSets} séries
-            </span>
-            <span className={styles.supportingText}>
-              {completedExercisesCount}/{currentExercises.length} exercícios
-            </span>
-          </div>
+          <span className={styles.supportingText}>
+            {completedExercisesCount}/{currentExercises.length} exercícios
+          </span>
         </div>
       </section>
 
@@ -294,11 +289,12 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
           <ul className={styles.exerciseRailList}>
             {currentExercises.map((exercise, index) => {
               const completedSets = completedSetsByExerciseId[exercise.id]?.filter(Boolean).length ?? 0
-              const isCompleted = completedSets === exercise.sets
+              const targetSets = exercise.type === 'Cardio' ? 1 : exercise.sets
+              const isCompleted = completedSets >= targetSets
               const isActive = index === resolvedExerciseIndex
               const id = exercise.id
               const name = exercise.name
-              const sets = exercise.sets
+              const sets = targetSets
 
               return (
                 <li key={id}>
@@ -311,7 +307,11 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
                     <span className={styles.exerciseRailCopy}>
                       <strong className={styles.exerciseName}>{name}</strong>
                       <span className={styles.exerciseMeta}>
-                        {completedSets}/{sets} séries {isCompleted ? 'concluídas' : 'marcadas'}
+                        {exercise.type === 'Cardio'
+                          ? isCompleted
+                            ? 'Concluído'
+                            : 'Pendente'
+                          : `${completedSets}/${sets} séries ${isCompleted ? 'concluídas' : 'marcadas'}`}
                       </span>
                     </span>
                   </button>
@@ -334,79 +334,90 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
             <span className={styles.exerciseStatus}>{isCurrentExerciseDone ? 'Concluído' : 'Em andamento'}</span>
           </div>
 
-          <div className={styles.exerciseMetaCard}>
-            <div className={styles.targetControl}>
-              <span className={styles.targetLabel}>Séries</span>
-              <div className={styles.targetActions}>
-                <button
-                  className={styles.targetButton}
-                  onClick={() => adjustExerciseTarget(currentExercise, 'sets', -1)}
-                  aria-label="Diminuir séries"
-                >
-                  −
-                </button>
-                <input
-                  className={styles.targetInput}
-                  type="number"
-                  min="1"
-                  value={currentTargetInput.sets}
-                  onChange={(event) =>
-                    setTargetInputByExerciseId((currentState) => ({
-                      ...currentState,
-                      [currentExercise.id]: { ...currentTargetInput, sets: event.target.value },
-                    }))
-                  }
-                  onBlur={(event) => saveExerciseTarget(currentExercise, 'sets', event.target.value)}
-                  aria-label="Quantidade de séries"
-                />
-                <button
-                  className={styles.targetButton}
-                  onClick={() => adjustExerciseTarget(currentExercise, 'sets', 1)}
-                  aria-label="Aumentar séries"
-                >
-                  +
-                </button>
+          {currentExercise.type === 'Força' && (
+            <div className={styles.exerciseMetaCard}>
+              <div className={styles.targetControl}>
+                <span className={styles.targetLabel}>Séries</span>
+                <div className={styles.targetActions}>
+                  <button
+                    className={styles.targetButton}
+                    onClick={() => adjustExerciseTarget(currentExercise, 'sets', -1)}
+                    aria-label="Diminuir séries"
+                  >
+                    −
+                  </button>
+                  <input
+                    className={styles.targetInput}
+                    type="number"
+                    min="1"
+                    value={currentTargetInput.sets}
+                    onChange={(event) =>
+                      setTargetInputByExerciseId((currentState) => ({
+                        ...currentState,
+                        [currentExercise.id]: { ...currentTargetInput, sets: event.target.value },
+                      }))
+                    }
+                    onBlur={(event) => saveExerciseTarget(currentExercise, 'sets', event.target.value)}
+                    aria-label="Quantidade de séries"
+                  />
+                  <button
+                    className={styles.targetButton}
+                    onClick={() => adjustExerciseTarget(currentExercise, 'sets', 1)}
+                    aria-label="Aumentar séries"
+                  >
+                    +
+                  </button>
+                </div>
               </div>
-            </div>
 
-            <div className={styles.targetControl}>
-              <span className={styles.targetLabel}>Repetições</span>
-              <div className={styles.targetActions}>
-                <button
-                  className={styles.targetButton}
-                  onClick={() => adjustExerciseTarget(currentExercise, 'reps', -1)}
-                  aria-label="Diminuir repetições"
-                >
-                  −
-                </button>
-                <input
-                  className={styles.targetInput}
-                  type="number"
-                  min="1"
-                  value={currentTargetInput.reps}
-                  onChange={(event) =>
-                    setTargetInputByExerciseId((currentState) => ({
-                      ...currentState,
-                      [currentExercise.id]: { ...currentTargetInput, reps: event.target.value },
-                    }))
-                  }
-                  onBlur={(event) => saveExerciseTarget(currentExercise, 'reps', event.target.value)}
-                  aria-label="Quantidade de repetições"
-                />
-                <button
-                  className={styles.targetButton}
-                  onClick={() => adjustExerciseTarget(currentExercise, 'reps', 1)}
-                  aria-label="Aumentar repetições"
-                >
-                  +
-                </button>
+              <div className={styles.targetControl}>
+                <span className={styles.targetLabel}>Repetições</span>
+                <div className={styles.targetActions}>
+                  <button
+                    className={styles.targetButton}
+                    onClick={() => adjustExerciseTarget(currentExercise, 'reps', -1)}
+                    aria-label="Diminuir repetições"
+                  >
+                    −
+                  </button>
+                  <input
+                    className={styles.targetInput}
+                    type="number"
+                    min="1"
+                    value={currentTargetInput.reps}
+                    onChange={(event) =>
+                      setTargetInputByExerciseId((currentState) => ({
+                        ...currentState,
+                        [currentExercise.id]: { ...currentTargetInput, reps: event.target.value },
+                      }))
+                    }
+                    onBlur={(event) => saveExerciseTarget(currentExercise, 'reps', event.target.value)}
+                    aria-label="Quantidade de repetições"
+                  />
+                  <button
+                    className={styles.targetButton}
+                    onClick={() => adjustExerciseTarget(currentExercise, 'reps', 1)}
+                    aria-label="Aumentar repetições"
+                  >
+                    +
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
+          )}
+
+          {currentExercise.type === 'Cardio' && (
+            <div className={styles.setsSection}>
+              <div className={styles.sectionHeading}>
+                <h4>Duração</h4>
+                <p className={styles.supportingText}>{currentExercise.duration}</p>
+              </div>
+            </div>
+          )}
 
           <div className={styles.weightPanel}>
             <div className={styles.sectionHeading}>
-              <h4>Carga - kg</h4>
+              <h4>{currentExercise.type === 'Força' ? 'Carga - kg' : 'Intensidade'}</h4>
             </div>
 
             <div className={styles.weightForm}>
@@ -414,9 +425,9 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
                 <input
                   id={`weight-${currentExercise.id}`}
                   className={styles.weightInput}
-                  type="number"
-                  min="0"
-                  step="0.5"
+                  type={currentExercise.type === 'Força' ? 'number' : 'text'}
+                  min={currentExercise.type === 'Força' ? '0' : undefined}
+                  step={currentExercise.type === 'Força' ? '0.5' : undefined}
                   value={currentWeightInput}
                   onChange={(event) => {
                     const value = event.target.value
@@ -428,7 +439,7 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
 
                     if (weightFeedback) setWeightFeedback('')
                   }}
-                  placeholder="Ex.: 40"
+                  placeholder={currentExercise.type === 'Força' ? 'Ex.: 40' : 'Ex.: alta, média, 7 km/h'}
                 />
               </label>
 
@@ -437,13 +448,15 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
               </button>
             </div>
 
-            <div className={styles.weightPresets} aria-label="Adicionar carga">
-              {[1, 2, 5, 10].map((amount) => (
-                <button key={amount} className={styles.ghostButton} onClick={() => addWeight(amount)}>
-                  +{amount} kg
-                </button>
-              ))}
-            </div>
+            {currentExercise.type === 'Força' && (
+              <div className={styles.weightPresets} aria-label="Adicionar carga">
+                {[1, 2, 5, 10].map((amount) => (
+                  <button key={amount} className={styles.ghostButton} onClick={() => addWeight(amount)}>
+                    +{amount} kg
+                  </button>
+                ))}
+              </div>
+            )}
 
             {!!weightFeedback && <p className={styles.weightFeedback}>{weightFeedback}</p>}
           </div>
@@ -470,28 +483,43 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
             </button>
           </div>
 
-          <div className={styles.setsSection}>
-            <div className={styles.sectionHeading}>
-              <h4>Séries</h4>
-              <p className={styles.supportingText}>
-                {completedSetsForCurrentExercise} de {currentExercise.sets} concluídas neste exercício.
-              </p>
-            </div>
+          {currentExercise.type === 'Força' && (
+            <div className={styles.setsSection}>
+              <div className={styles.sectionHeading}>
+                <h4>Séries</h4>
+                <p className={styles.supportingText}>
+                  {completedSetsForCurrentExercise} de {currentExercise.sets} concluídas neste exercício.
+                </p>
+              </div>
 
-            <div className={styles.setsGrid}>
-              {currentExerciseCompletedSets.map((isDone, index) => (
-                <button
-                  key={`${currentExercise.id}-${index}`}
-                  className={`${styles.setButton} ${isDone ? styles.setButtonDone : ''}`.trim()}
-                  onClick={() => toggleSet(currentExercise.id, index)}
-                  aria-pressed={isDone}
-                >
-                  <span className={styles.setLabel}>Série {index + 1}</span>
-                  <strong>{isDone ? 'Feita' : `${currentExercise.reps} reps`}</strong>
-                </button>
-              ))}
+              <div className={styles.setsGrid}>
+                {currentExerciseCompletedSets.map((isDone, index) => (
+                  <button
+                    key={`${currentExercise.id}-${index}`}
+                    className={`${styles.setButton} ${isDone ? styles.setButtonDone : ''}`.trim()}
+                    onClick={() => toggleSet(currentExercise.id, index)}
+                    aria-pressed={isDone}
+                  >
+                    <span className={styles.setLabel}>Série {index + 1}</span>
+                    <strong>{isDone ? 'Feita' : `${currentExercise.reps} reps`}</strong>
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
+
+          {currentExercise.type === 'Cardio' && (
+            <div className={styles.setsSection}>
+              <button
+                className={`${styles.setButton} ${isCurrentExerciseDone ? styles.setButtonDone : ''}`.trim()}
+                onClick={() => toggleSet(currentExercise.id, 0)}
+                aria-pressed={isCurrentExerciseDone}
+              >
+                <span className={styles.setLabel}>Cardio</span>
+                <strong>{isCurrentExerciseDone ? 'Concluído' : 'Marcar como concluído'}</strong>
+              </button>
+            </div>
+          )}
 
           <div className={styles.exerciseFooter}>
             <button

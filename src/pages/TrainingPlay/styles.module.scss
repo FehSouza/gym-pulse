@@ -253,6 +253,7 @@
 
 .progressSection {
   display: flex;
+  align-items: flex-end;
   flex-direction: column;
   gap: 4px;
 }

@@ -28,7 +28,7 @@ export const ExerciseCard = ({
 }: ExerciseCardProps) => {
   const [showModal, setShowModal] = useState(false)
 
-  const { id, name, sets, reps, weight, notes } = exercise
+  const { id, type, name, sets, reps, duration, weight, notes } = exercise
 
   return (
     <li className={styles.exerciseCard}>
@@ -36,20 +36,32 @@ export const ExerciseCard = ({
         <span className={styles.exerciseIndex}>{index + 1}</span>
         <div className={styles.exerciseMainInfo}>
           <h4 className={styles.exerciseName}>{name}</h4>
-          <p className={styles.exerciseMeta}>
-            {sets === 1 ? '1 série' : `${sets} séries`} x {reps === 1 ? '1 repetição' : `${reps} repetições`}
-          </p>
+          {type === 'Força' && (
+            <p className={styles.exerciseMeta}>
+              {sets === 1 ? '1 série' : `${sets} séries`} x {reps === 1 ? '1 repetição' : `${reps} repetições`}
+            </p>
+          )}
+
+          {type === 'Cardio' && <p className={styles.exerciseMeta}>{duration}</p>}
         </div>
       </div>
 
       <div className={styles.exerciseDetails}>
-        <span className={styles.exerciseBadge}>
-          {weight?.[0]?.value ? `${weight[0].value} kg` : 'Sem carga definida'}
-        </span>
+        {type === 'Força' && (
+          <span className={styles.exerciseBadge}>
+            {weight?.[0]?.value ? `${weight[0].value} kg` : 'Sem carga definida'}
+          </span>
+        )}
+
+        {type === 'Cardio' && (
+          <span className={styles.exerciseBadge}>
+            {weight?.[0]?.value ? `${weight[0].value}` : 'Sem intensidade definida'}
+          </span>
+        )}
 
         {!!weight?.length && (
           <button className={styles.historyButton} onClick={() => setShowModal(true)}>
-            Histórico de carga
+            {type === 'Força' ? 'Histórico de carga' : 'Histórico de intensidade'}
           </button>
         )}
       </div>
@@ -96,7 +108,7 @@ export const ExerciseCard = ({
         </div>
       </div>
 
-      <ModalWeightHistory showModal={showModal} setShowModal={setShowModal} history={weight} />
+      <ModalWeightHistory showModal={showModal} setShowModal={setShowModal} history={weight} type={type} />
     </li>
   )
 }
