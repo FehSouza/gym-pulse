@@ -13,7 +13,7 @@ body {
   margin: 0;
   background-color: var(--color-background-primary);
   padding: 0;
-  width: 100vw;
+  width: 100%;
   min-height: 100dvh;
   overflow-x: hidden;
   overflow-y: auto;
@@ -21,7 +21,6 @@ body {
   font-weight: 400;
   font-size: 14px;
   font-family: 'Roboto', sans-serif;
-  font-display: swap;
 }
 
 h1,
@@ -30,32 +29,21 @@ h3,
 h4,
 h5,
 h6,
-p,
-span,
-a,
-strong,
-em,
-b,
-i,
+p {
+  margin: 0;
+}
+
+button,
 input,
 textarea,
-select,
-option,
-button {
-  display: inline-block;
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-  font-weight: 400;
-  font-size: 14px;
-  font-family: 'Roboto', sans-serif;
-  font-display: swap;
+select {
+  font: inherit;
 }
 
 button,
 input,
 textarea {
-  transition-duration: 350ms;
+  transition-duration: var(--transition-duration);
   border: none;
   background-color: var(--color-transparent);
   color: var(--color-text-primary);
@@ -98,7 +86,7 @@ li {
 }
 
 a {
-  transition-duration: 350ms;
+  transition-duration: var(--transition-duration);
   color: var(--color-text-primary);
   text-decoration: none;
 

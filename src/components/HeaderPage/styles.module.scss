@@ -1,0 +1,26 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  max-width: 720px;
+}
+
+.eyebrow {
+  color: var(--color-accent-primary-hover);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.title {
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 26px;
+}
+
+.text {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}

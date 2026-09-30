@@ -29,6 +29,8 @@ export const ExerciseCard = ({
   const [showModal, setShowModal] = useState(false)
 
   const { id, type, name, sets, reps, duration, weight, notes } = exercise
+  const currentWeight = weight?.[0]?.value
+  const hasWeight = currentWeight !== undefined && currentWeight !== ''
 
   return (
     <li className={styles.exerciseCard}>
@@ -49,13 +51,13 @@ export const ExerciseCard = ({
       <div className={styles.exerciseDetails}>
         {type === 'Força' && (
           <span className={styles.exerciseBadge}>
-            {weight?.[0]?.value ? `${weight[0].value} kg` : 'Sem carga definida'}
+            {hasWeight ? `${currentWeight} kg` : 'Sem carga definida'}
           </span>
         )}
 
         {type === 'Cardio' && (
           <span className={styles.exerciseBadge}>
-            {weight?.[0]?.value ? `${weight[0].value}` : 'Sem intensidade definida'}
+            {hasWeight ? `${currentWeight}` : 'Sem intensidade definida'}
           </span>
         )}
 

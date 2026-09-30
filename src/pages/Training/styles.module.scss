@@ -2,71 +2,17 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  align-items: center;
-  padding-bottom: 32px;
-  width: 100%;
-}
-
-.pageHeader {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  gap: 24px;
   box-sizing: border-box;
-  margin: 16px auto 0;
+  margin: 16px auto 32px;
   padding: 0 16px;
   width: 100%;
   max-width: 720px;
-}
-
-.eyebrow {
-  color: var(--color-accent-primary-hover);
-  font-weight: 700;
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.title {
-  font-weight: 700;
-  font-size: 24px;
 }
 
 .supportingText {
   color: var(--color-text-secondary);
   font-size: 14px;
-}
-
-.emptyState {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 32px;
-  padding: 0 16px;
-  width: 100%;
-  max-width: 720px;
-}
-
-.emptyWrapper {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 100%;
-}
-
-.emptyStateContent {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  border: 1px dashed var(--color-border-primary);
-  border-radius: 8px;
-  background: var(--gradient-surface-card);
-  padding: 16px;
-  width: 100%;
-}
-
-.emptyTitle {
-  font-weight: 700;
-  font-size: 16px;
 }
 
 .actionsTraining {
@@ -105,13 +51,13 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  transition-duration: 350ms;
+  transition-duration: var(--transition-duration);
   border-radius: 8px;
   background-color: var(--color-accent-primary);
   padding: 8px 16px;
   width: 100%;
   max-width: none;
-  min-height: 42px;
+  min-height: var(--control-height);
   font-weight: 700;
   font-size: 16px;
   text-align: center;
@@ -142,14 +88,14 @@
 }
 
 .input {
-  transition-duration: 350ms;
+  transition-duration: var(--transition-duration);
   outline: none;
   border: 1px solid var(--color-border-primary);
   border-radius: 8px;
   background-color: var(--color-surface-primary);
   padding: 8px 16px;
   min-width: 100%;
-  min-height: 42px;
+  min-height: var(--control-height);
 
   &:focus {
     border: 1px solid var(--color-accent-primary-hover);
@@ -203,10 +149,10 @@
   justify-content: center;
   align-items: center;
   gap: 8px;
-  transition-duration: 350ms;
+  transition-duration: var(--transition-duration);
   border-radius: 8px;
   padding: 8px;
-  min-height: 42px;
+  min-height: var(--control-height);
   font-weight: 700;
   text-align: center;
 }

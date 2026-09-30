@@ -21,8 +21,8 @@
   align-items: center;
   border-radius: 8px;
   background-color: var(--color-accent-primary);
-  width: 42px;
-  height: 42px;
+  width: var(--control-height);
+  height: var(--control-height);
   color: var(--color-background-primary);
   font-weight: 700;
 }
@@ -59,7 +59,7 @@
 }
 
 .historyButton {
-  transition-duration: 350ms;
+  transition-duration: var(--transition-duration);
   color: var(--color-text-secondary);
   font-size: 14px;
   text-decoration: underline;
@@ -94,12 +94,12 @@
   flex: 0 0 auto;
   justify-content: center;
   align-items: center;
-  transition-duration: 350ms;
+  transition-duration: var(--transition-duration);
   border: 1px solid var(--color-accent-border);
   border-radius: 8px;
   background-color: var(--color-accent-soft);
-  width: 42px;
-  height: 42px;
+  width: var(--control-height);
+  height: var(--control-height);
   color: var(--color-accent-primary);
 
   &:hover:not(:disabled) {

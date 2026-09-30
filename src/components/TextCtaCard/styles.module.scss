@@ -1,0 +1,40 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px dashed var(--color-border-primary);
+  border-radius: 8px;
+  background: var(--gradient-surface-card);
+  padding: 16px;
+  width: 100%;
+}
+
+.title {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.text {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.link {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition-duration: var(--transition-duration);
+  border-radius: 8px;
+  background-color: var(--color-accent-primary);
+  padding: 8px 16px;
+  width: 100%;
+  max-width: none;
+  min-height: var(--control-height);
+  font-weight: 700;
+  font-size: 16px;
+  text-align: center;
+
+  &:hover {
+    background-color: var(--color-accent-primary-hover);
+  }
+}

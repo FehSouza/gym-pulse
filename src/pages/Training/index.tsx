@@ -3,7 +3,7 @@ import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
 import PlayArrowIcon from '@mui/icons-material/PlayArrow'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
-import { AddExercise, ExerciseCard, ModalDelete } from '../../components'
+import { AddExercise, ExerciseCard, HeaderPage, ModalDelete, TextCtaCard } from '../../components'
 import { useTraining, type Exercise } from '../../states'
 import styles from './styles.module.scss'
 
@@ -14,18 +14,17 @@ interface TrainingProps {
 
 export const Training = ({ id, openExercise = false }: TrainingProps) => {
   const navigate = useNavigate()
-  const { training, addTraining, editTraining, moveExercise, removeExercise, removeTraining } = useTraining()
-
+  const { training, addTraining, editTraining, removeTraining, moveExercise, removeExercise } = useTraining()
   const [trainingName, setTrainingName] = useState(() => training.find((t) => t.id === id)?.name ?? '')
   const [warning, setWarning] = useState('')
-  const [showModal, setShowModal] = useState(openExercise)
   const [exerciseToEdit, setExerciseToEdit] = useState<Exercise | null>(null)
   const [exerciseToDelete, setExerciseToDelete] = useState<Exercise | null>(null)
+  const [showModal, setShowModal] = useState(openExercise)
   const [showDeleteTrainingModal, setShowDeleteTrainingModal] = useState(false)
 
   const currentTraining = training.find((item) => item.id === id)
-  const currentExercises = currentTraining?.exercises ?? []
   const isMissingTraining = !!id && !currentTraining
+  const currentExercises = currentTraining?.exercises ?? []
   const normalizedTrainingName = trainingName.trim()
   const originalTrainingName = currentTraining?.name.trim() ?? ''
   const isSaveDisabled = !normalizedTrainingName || normalizedTrainingName === originalTrainingName
@@ -105,36 +104,33 @@ export const Training = ({ id, openExercise = false }: TrainingProps) => {
   if (isMissingTraining) {
     return (
       <main className={styles.container}>
-        <section className={styles.pageHeader}>
-          <span className={styles.eyebrow}>Treino indisponível</span>
-          <h2 className={styles.title}>Edição de treino</h2>
-          <p className={styles.supportingText}>Esse treino não está mais disponível para edição.</p>
-        </section>
+        <HeaderPage
+          eyebrow="Treino indisponível"
+          title="Edição de treino"
+          text="Esse treino não está mais disponível para edição."
+        />
 
-        <section className={styles.emptyState}>
-          <div className={styles.emptyStateContent}>
-            <p className={styles.emptyTitle}>Treino não encontrado</p>
-            <p className={styles.supportingText}>Volte para a tela inicial e escolha um treino válido.</p>
-            <Link to="/" className={styles.link}>
-              Voltar para a tela inicial
-            </Link>
-          </div>
-        </section>
+        <TextCtaCard
+          title="Treino não encontrado"
+          text="Volte para a tela inicial e escolha um treino válido."
+          textLink="Voltar para a tela inicial"
+          linkTo="/"
+        ></TextCtaCard>
       </main>
     )
   }
 
   return (
     <main className={styles.container}>
-      <section className={styles.pageHeader}>
-        <span className={styles.eyebrow}>{id ? 'Treino ativo' : 'Novo treino'}</span>
-        <h2 className={styles.title}>{id ? 'Organize seu treino' : 'Cadastrar treino'}</h2>
-        <p className={styles.supportingText}>
-          {id
+      <HeaderPage
+        eyebrow={id ? 'Treino ativo' : 'Novo treino'}
+        title={id ? 'Organize seu treino' : 'Cadastre seu treino'}
+        text={
+          id
             ? 'Ajuste o nome, adicione exercícios e mantenha a ordem da sessão consistente.'
-            : 'Defina o nome do treino para começar a cadastrar os exercícios.'}
-        </p>
-      </section>
+            : 'Defina o nome do treino para começar a cadastrar os exercícios.'
+        }
+      />
 
       {!!id && (
         <section className={styles.actionsTraining}>
@@ -211,21 +207,17 @@ export const Training = ({ id, openExercise = false }: TrainingProps) => {
         </div>
 
         {!id && (
-          <div className={styles.emptyWrapper}>
-            <p className={styles.emptyTitle}>Salve o treino para começar a adicionar exercícios</p>
-            <p className={styles.supportingText}>
-              Depois disso, a lista aparecerá aqui com a ordem e os detalhes principais de cada exercício.
-            </p>
-          </div>
+          <TextCtaCard
+            title="Salve o treino para começar a adicionar exercícios"
+            text="Depois disso, a lista aparecerá aqui com a ordem e os detalhes principais de cada exercício."
+          />
         )}
 
         {!!id && !currentExercises.length && (
-          <div className={styles.emptyWrapper}>
-            <p className={styles.emptyTitle}>Nenhum exercício cadastrado ainda</p>
-            <p className={styles.supportingText}>
-              Use o botão “Novo exercício” para adicionar o primeiro item deste treino.
-            </p>
-          </div>
+          <TextCtaCard
+            title="Nenhum exercício cadastrado ainda"
+            text="Use o botão “Novo exercício” para adicionar o primeiro item deste treino."
+          />
         )}
 
         {!!currentExercises.length && (

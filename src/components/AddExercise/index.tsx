@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Modal } from '..'
+import { HeaderPage, Modal } from '..'
 import { useTraining, type Exercise } from '../../states'
 import { Input, Textarea } from '../../ui'
 import styles from './styles.module.scss'
@@ -19,7 +19,11 @@ export const AddExercise = ({ showModal, setShowModal, idTraining, exerciseToEdi
   const [sets, setSets] = useState(exerciseToEdit ? String(exerciseToEdit.sets) : '')
   const [reps, setReps] = useState(exerciseToEdit ? String(exerciseToEdit.reps) : '')
   const [duration, setDuration] = useState(exerciseToEdit?.duration ?? '')
-  const [weight, setWeight] = useState(exerciseToEdit?.weight?.[0]?.value ? String(exerciseToEdit.weight[0].value) : '')
+  const [weight, setWeight] = useState(
+    exerciseToEdit?.weight?.[0]?.value !== undefined && exerciseToEdit.weight[0].value !== ''
+      ? String(exerciseToEdit.weight[0].value)
+      : ''
+  )
   const [notes, setNotes] = useState(exerciseToEdit?.notes ?? '')
   const [warning, setWarning] = useState('')
 
@@ -107,33 +111,37 @@ export const AddExercise = ({ showModal, setShowModal, idTraining, exerciseToEdi
   return (
     <Modal isOpen={showModal} onClose={() => setShowModal(false)}>
       <div className={styles.content}>
-        <div className={styles.hero}>
-          <span className={styles.eyebrow}>{exerciseToEdit ? 'Exercício existente' : 'Novo exercício'}</span>
-          <h2 className={styles.title}>{exerciseToEdit ? 'Editar exercício' : 'Cadastrar exercício'}</h2>
-          <p className={styles.description}>
-            Preencha os dados principais para manter o treino consistente e fácil de revisar.
-          </p>
-        </div>
+        <HeaderPage
+          eyebrow={exerciseToEdit ? 'Exercício existente' : 'Novo exercício'}
+          title={exerciseToEdit ? 'Editar exercício' : 'Cadastrar exercício'}
+          text="Preencha os dados principais para manter o treino consistente e fácil de revisar."
+        />
 
         <div className={styles.formCard}>
           <div className={styles.form}>
             <div className={styles.inputContainer}>
-              <label className={styles.label}>Tipo do exercício</label>
+              <span id="exercise-type-label" className={styles.label}>
+                Tipo do exercício
+              </span>
 
-              <ul className={styles.exerciseTypeList}>
-                <li
+              <div className={styles.exerciseTypeList} role="group" aria-labelledby="exercise-type-label">
+                <button
+                  type="button"
                   className={[styles.exerciseTypeItem, exerciseType === 'Força' ? styles.active : ''].join(' ')}
+                  aria-pressed={exerciseType === 'Força'}
                   onClick={() => setExerciseType('Força')}
                 >
                   Força
-                </li>
-                <li
+                </button>
+                <button
+                  type="button"
                   className={[styles.exerciseTypeItem, exerciseType === 'Cardio' ? styles.active : ''].join(' ')}
+                  aria-pressed={exerciseType === 'Cardio'}
                   onClick={() => setExerciseType('Cardio')}
                 >
                   Cardio
-                </li>
-              </ul>
+                </button>
+              </div>
             </div>
 
             <Input

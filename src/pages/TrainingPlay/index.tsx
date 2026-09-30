@@ -5,6 +5,7 @@ import SkipNextIcon from '@mui/icons-material/SkipNext'
 import SkipPreviousIcon from '@mui/icons-material/SkipPrevious'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
+import { HeaderPage, TextCtaCard } from '../../components'
 import { useTraining, type Exercise } from '../../states'
 import styles from './styles.module.scss'
 
@@ -148,21 +149,18 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
   if (!currentTraining) {
     return (
       <main className={styles.container}>
-        <section className={styles.pageHeader}>
-          <span className={styles.eyebrow}>Treino indisponível</span>
-          <h2 className={styles.title}>Modo treino</h2>
-          <p className={styles.supportingText}>Esse treino não está mais disponível para execução.</p>
-        </section>
+        <HeaderPage
+          eyebrow="Treino indisponível"
+          title="Modo treino"
+          text="Esse treino não está mais disponível para execução."
+        />
 
-        <section className={styles.emptyState}>
-          <div className={styles.emptyStateContent}>
-            <p className={styles.emptyTitle}>Treino não encontrado</p>
-            <p className={styles.supportingText}>Volte para a tela inicial e escolha um treino válido.</p>
-            <Link to="/" className={styles.link}>
-              Voltar para a tela inicial
-            </Link>
-          </div>
-        </section>
+        <TextCtaCard
+          title="Treino não encontrado"
+          text="Volte para a tela inicial e escolha um treino válido."
+          textLink="Voltar para a tela inicial"
+          linkTo="/"
+        />
       </main>
     )
   }
@@ -170,32 +168,18 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
   if (!hasExercises) {
     return (
       <main className={styles.container}>
-        <section className={styles.pageHeader}>
-          <span className={styles.eyebrow}>Modo treino</span>
-          <h2 className={styles.title}>{currentTraining.name}</h2>
-          <p className={styles.supportingText}>Cadastre pelo menos um exercício antes de iniciar a sessão.</p>
-        </section>
+        <HeaderPage
+          eyebrow="Modo treino"
+          title={currentTraining.name}
+          text="Passe pelos exercícios na ordem e marque as séries conforme concluir."
+        />
 
-        <section className={styles.emptyState}>
-          <div className={styles.emptyStateContent}>
-            <p className={styles.emptyTitle}>Sem exercícios para executar</p>
-
-            <div className={styles.emptyActions}>
-              <Link to="/treino/$id" params={{ id }} search={{ openExercise: true }} className={styles.primaryButton}>
-                Adicionar exercício
-              </Link>
-
-              <Link
-                to="/treino/$id"
-                params={{ id }}
-                search={{ openExercise: undefined }}
-                className={styles.secondaryButton}
-              >
-                Voltar para edição
-              </Link>
-            </div>
-          </div>
-        </section>
+        <TextCtaCard
+          title="Sem exercícios para executar"
+          text="Cadastre pelo menos um exercício antes de iniciar a sessão."
+          textLink="Adicionar exercício"
+          linkTo={`/treino/${id}?openExercise=true`}
+        />
       </main>
     )
   }
@@ -246,27 +230,24 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
 
   return (
     <main className={styles.container}>
-      <section className={styles.pageHeader}>
-        <span className={styles.eyebrow}>Modo treino</span>
-        <h2 className={styles.title}>{currentTraining.name}</h2>
-        <p className={styles.supportingText}>Passe pelos exercícios na ordem e marque as séries conforme concluir.</p>
+      <HeaderPage
+        eyebrow="Modo treino"
+        title={currentTraining.name}
+        text="Passe pelos exercícios na ordem e marque as séries conforme concluir."
+      />
 
-        <div className={styles.heroActions}>
-          <Link to="/treino/$id" params={{ id }} search={{ openExercise: undefined }} className={styles.primaryButton}>
-            <EditDocumentIcon /> Editar treino
-          </Link>
+      <div className={styles.heroActions}>
+        <Link to="/treino/$id" params={{ id }} search={{ openExercise: undefined }} className={styles.primaryButton}>
+          <EditDocumentIcon /> Editar treino
+        </Link>
 
-          <button className={styles.secondaryButton} onClick={resetSession}>
-            <RestartAltIcon /> Reiniciar sessão
-          </button>
-        </div>
-      </section>
+        <button className={styles.secondaryButton} onClick={resetSession}>
+          <RestartAltIcon /> Reiniciar sessão
+        </button>
+      </div>
 
       <section className={styles.summaryCard}>
-        <div className={styles.progressMain}>
-          <p className={styles.eyebrow}>Progresso geral</p>
-          <h3 className={styles.supportingText}>{progress}% concluído</h3>
-        </div>
+        <HeaderPage eyebrow="Progresso geral" text={`${progress}% concluído`} />
 
         <div className={styles.progressSection}>
           <div className={styles.progressBar} aria-hidden="true">
@@ -281,10 +262,7 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
 
       <section className={styles.sessionLayout}>
         <aside className={styles.exerciseRail}>
-          <div className={styles.progressMain}>
-            <h3 className={styles.eyebrow}>Fila do treino</h3>
-            <p className={styles.supportingText}>Toque para ir direto ao exercício desejado.</p>
-          </div>
+          <HeaderPage eyebrow="Fila do treino" text="Toque para ir direto ao exercício desejado." />
 
           <ul className={styles.exerciseRailList}>
             {currentExercises.map((exercise, index) => {

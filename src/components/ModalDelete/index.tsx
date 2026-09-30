@@ -1,5 +1,5 @@
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
-import { Modal } from '..'
+import { HeaderPage, Modal } from '..'
 import styles from './styles.module.scss'
 
 interface ModalDeleteProps {
@@ -13,11 +13,7 @@ export const ModalDelete = ({ showModal, setShowModal, message, remove }: ModalD
   return (
     <Modal isOpen={showModal} onClose={() => setShowModal(false)}>
       <div className={styles.content}>
-        <div className={styles.hero}>
-          <span className={styles.eyebrow}>Atenção</span>
-          <h2 className={styles.title}>Confirmar exclusão</h2>
-          <p className={styles.modalText}>{message}</p>
-        </div>
+        <HeaderPage eyebrow="Atenção" title="Confirmar exclusão" text={message} />
 
         <div className={styles.modalCard}>
           <p className={styles.helperText}>Essa ação é permanente e não poderá ser desfeita depois da confirmação.</p>

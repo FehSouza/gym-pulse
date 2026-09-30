@@ -6,6 +6,7 @@
   --color-text-primary: #ffffff;
   --color-text-secondary: #5e666f;
   --color-surface-muted: #ffffff12;
+  --color-surface-sticky: #071521;
 
   --color-border-primary: #25313d;
   --color-border-primary-hover: #3d5165;
@@ -21,4 +22,8 @@
   --color-transparent: transparent;
   --color-overlay: #00000080;
   --color-shadow-primary: #00000033;
+
+  --radius-control: 8px;
+  --control-height: 42px;
+  --transition-duration: 350ms;
 }

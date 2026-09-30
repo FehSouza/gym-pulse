@@ -1,4 +1,4 @@
-import { Modal } from '..'
+import { HeaderPage, Modal } from '..'
 import styles from './styles.module.scss'
 
 interface ModalWeightHistoryProps {
@@ -27,15 +27,11 @@ export const ModalWeightHistory = ({ showModal, setShowModal, history, type }: M
   return (
     <Modal isOpen={showModal} onClose={() => setShowModal(false)}>
       <div className={styles.content}>
-        <div className={styles.hero}>
-          <span className={styles.eyebrow}>Progressão</span>
-          <h2 className={styles.title}>{type === 'Força' ? 'Histórico de cargas' : 'Histórico de intensidade'}</h2>
-          <p className={styles.modalText}>
-            {type === 'Força'
-              ? 'Consulte as cargas já salvas para acompanhar a evolução do exercício.'
-              : 'Consulte as intensidades já salvas para acompanhar a evolução do exercício.'}
-          </p>
-        </div>
+        <HeaderPage
+          eyebrow="Progressão"
+          title={type === 'Força' ? 'Histórico de cargas' : 'Histórico de intensidades'}
+          text={`Consulte as ${type === 'Força' ? 'cargas' : 'intensidades'} já salvas para acompanhar a evolução do exercício.`}
+        />
 
         <div className={styles.modalCard}>
           <ul className={styles.historyList}>

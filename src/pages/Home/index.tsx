@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { TrainingCard } from '../../components'
+import { TextCtaCard, TrainingCard } from '../../components'
 import { useTraining } from '../../states'
 import styles from './styles.module.scss'
 
@@ -8,28 +8,30 @@ export const Home = () => {
 
   return (
     <main className={styles.container}>
-      <section className={styles.content}>
-        <h2 className={styles.title}>Treinos</h2>
+      <h1 className={styles.title}>Treinos</h1>
 
-        {!training?.length && (
-          <div className={styles.emptyState}>
-            <p className={styles.emptyTitle}>Nenhum treino cadastrado ainda</p>
-            <p className={styles.emptyDescription}>Crie o primeiro treino para começar a estruturar sua rotina.</p>
-          </div>
-        )}
+      {!training?.length && (
+        <TextCtaCard
+          title="Nenhum treino cadastrado"
+          text="Crie o primeiro treino para começar a estruturar sua rotina."
+          textLink="Cadastrar o primeiro treino"
+          linkTo="/treino"
+        />
+      )}
 
-        {!!training?.length && (
+      {!!training?.length && (
+        <>
           <ul className={styles.trainingList}>
             {training.map((item) => (
               <TrainingCard key={item.id} item={item} />
             ))}
           </ul>
-        )}
 
-        <Link to="/treino" className={styles.link}>
-          {training?.length ? 'Cadastrar um novo treino' : 'Cadastrar o primeiro treino'}
-        </Link>
-      </section>
+          <Link to="/treino" className={styles.link}>
+            {training?.length ? 'Cadastrar um novo treino' : 'Cadastrar o primeiro treino'}
+          </Link>
+        </>
+      )}
     </main>
   )
 }
