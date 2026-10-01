@@ -1,3 +1,4 @@
+import AddIcon from '@mui/icons-material/Add'
 import { Link } from '@tanstack/react-router'
 import { TextCtaCard, TrainingCard } from '../../components'
 import { useTraining } from '../../states'
@@ -14,7 +15,11 @@ export const Home = () => {
         <TextCtaCard
           title="Nenhum treino cadastrado"
           text="Crie o primeiro treino para começar a estruturar sua rotina."
-          textLink="Cadastrar o primeiro treino"
+          textLink={
+            <>
+              <AddIcon /> Cadastrar o primeiro treino
+            </>
+          }
           linkTo="/treino"
         />
       )}
@@ -28,7 +33,7 @@ export const Home = () => {
           </ul>
 
           <Link to="/treino" className={styles.link}>
-            {training?.length ? 'Cadastrar um novo treino' : 'Cadastrar o primeiro treino'}
+            <AddIcon /> Cadastrar um novo treino
           </Link>
         </>
       )}

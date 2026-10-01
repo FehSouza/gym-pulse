@@ -10,18 +10,10 @@
   max-width: 720px;
 }
 
-.supportingText {
-  color: var(--color-text-secondary);
-  font-size: 14px;
-}
-
 .actionsTraining {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  box-sizing: border-box;
-  margin: 24px auto 0;
-  padding: 0 16px;
   width: 100%;
   max-width: 720px;
 }
@@ -29,109 +21,35 @@
 .sectionCard {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  margin-top: 24px;
+  gap: 12px;
   border: 1px solid var(--color-border-primary);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: var(--gradient-surface-card);
   padding: 16px;
-  width: calc(100% - 32px);
-  max-width: 688px;
 }
 
 .sectionHeader {
   display: flex;
   justify-content: space-between;
-  align-items: stretch;
   gap: 16px;
   width: 100%;
-}
-
-.link {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  transition-duration: var(--transition-duration);
-  border-radius: 8px;
-  background-color: var(--color-accent-primary);
-  padding: 8px 16px;
-  width: 100%;
-  max-width: none;
-  min-height: var(--control-height);
-  font-weight: 700;
-  font-size: 16px;
-  text-align: center;
-
-  &:hover {
-    background-color: var(--color-accent-primary-hover);
-  }
-}
-
-.form {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  width: 100%;
-}
-
-.inputContainer {
-  display: flex;
-  flex: 1 1 100%;
-  flex-direction: column;
-  gap: 4px;
-  width: 100%;
-}
-
-.label {
-  font-weight: 700;
-  font-size: 12px;
-}
-
-.input {
-  transition-duration: var(--transition-duration);
-  outline: none;
-  border: 1px solid var(--color-border-primary);
-  border-radius: 8px;
-  background-color: var(--color-surface-primary);
-  padding: 8px 16px;
-  min-width: 100%;
-  min-height: var(--control-height);
-
-  &:focus {
-    border: 1px solid var(--color-accent-primary-hover);
-  }
-}
-
-.warning {
-  color: var(--color-danger);
-  font-size: 12px;
-}
-
-.cardTitle {
-  font-weight: 700;
-  font-size: 16px;
-}
-
-.exerciseCount {
-  border-radius: 8px;
-  background-color: var(--color-accent-soft);
-  padding: 8px 14px;
-  height: fit-content;
-  color: var(--color-accent-primary-hover);
-  font-weight: 700;
-  font-size: 12px;
-  white-space: nowrap;
 }
 
 .exerciseHeading {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
 }
 
-.exerciseTitle {
+.exerciseCount {
+  border-radius: var(--radius-control);
+  background-color: var(--color-accent-soft);
+  padding: 8px 12px;
+  height: fit-content;
+  color: var(--color-accent-primary-hover);
   font-weight: 700;
-  font-size: 16px;
+  font-size: 12px;
+  white-space: nowrap;
 }
 
 .exerciseList {
@@ -141,8 +59,17 @@
   width: 100%;
 }
 
+.title {
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.text {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
 .primaryButton,
-.ghostButton,
 .dangerButton {
   display: flex;
   flex: 1 1 calc(50% - 6px);
@@ -150,19 +77,11 @@
   align-items: center;
   gap: 8px;
   transition-duration: var(--transition-duration);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   padding: 8px;
   min-height: var(--control-height);
   font-weight: 700;
   text-align: center;
-}
-
-.primaryButton {
-  background-color: var(--color-accent-primary);
-
-  &:hover {
-    background-color: var(--color-accent-primary-hover);
-  }
 
   &:disabled {
     opacity: 0.45;
@@ -170,13 +89,11 @@
   }
 }
 
-.ghostButton {
-  border: 1px solid var(--color-border-primary);
-  color: var(--color-text-secondary);
+.primaryButton {
+  background-color: var(--color-accent-primary);
 
   &:hover {
-    border-color: var(--color-border-primary-hover);
-    color: var(--color-text-primary);
+    background-color: var(--color-accent-primary-hover);
   }
 }
 

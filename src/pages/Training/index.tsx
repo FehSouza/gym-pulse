@@ -3,7 +3,7 @@ import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
 import PlayArrowIcon from '@mui/icons-material/PlayArrow'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
-import { AddExercise, ExerciseCard, HeaderPage, ModalDelete, TextCtaCard } from '../../components'
+import { AddExercise, AddTraining, ExerciseCard, HeaderPage, ModalDelete, TextCtaCard } from '../../components'
 import { useTraining, type Exercise } from '../../states'
 import styles from './styles.module.scss'
 
@@ -14,9 +14,8 @@ interface TrainingProps {
 
 export const Training = ({ id, openExercise = false }: TrainingProps) => {
   const navigate = useNavigate()
-  const { training, addTraining, editTraining, removeTraining, moveExercise, removeExercise } = useTraining()
+  const { training, removeTraining, moveExercise, removeExercise } = useTraining()
   const [trainingName, setTrainingName] = useState(() => training.find((t) => t.id === id)?.name ?? '')
-  const [warning, setWarning] = useState('')
   const [exerciseToEdit, setExerciseToEdit] = useState<Exercise | null>(null)
   const [exerciseToDelete, setExerciseToDelete] = useState<Exercise | null>(null)
   const [showModal, setShowModal] = useState(openExercise)
@@ -25,65 +24,17 @@ export const Training = ({ id, openExercise = false }: TrainingProps) => {
   const currentTraining = training.find((item) => item.id === id)
   const isMissingTraining = !!id && !currentTraining
   const currentExercises = currentTraining?.exercises ?? []
-  const normalizedTrainingName = trainingName.trim()
-  const originalTrainingName = currentTraining?.name.trim() ?? ''
-  const isSaveDisabled = !normalizedTrainingName || normalizedTrainingName === originalTrainingName
 
-  const submitTraining = () => {
-    const trainingIdToPersist = id
-
-    if (isSaveDisabled) return
-
-    if (!normalizedTrainingName) {
-      setWarning('O nome do treino é obrigatório.')
-      return setTimeout(() => setWarning(''), 4000)
-    }
-
-    const hasTraining = training.some((t) => {
-      if (t.id === trainingIdToPersist) return false
-      return t.name.trim().toLowerCase() === normalizedTrainingName.toLowerCase()
-    })
-
-    if (hasTraining) {
-      setWarning('Já existe um treino com esse nome.')
-      return setTimeout(() => setWarning(''), 4000)
-    }
-
-    if (!trainingIdToPersist) {
-      const newTrainingId = crypto.randomUUID()
-
-      addTraining({ name: normalizedTrainingName, id: newTrainingId, exercises: [] })
-
-      setExerciseToEdit(null)
-      setWarning('')
-      return navigate({ to: '/treino/$id', params: { id: newTrainingId }, search: { openExercise: undefined } })
-    }
-
-    editTraining(trainingIdToPersist, { name: normalizedTrainingName })
-    setWarning('')
-  }
-
-  const openEditExerciseModal = (exercise: Exercise) => {
+  const openExerciseModal = (exercise: Exercise | null) => {
     setExerciseToEdit(exercise)
     setShowModal(true)
   }
 
-  const openCreateExerciseModal = () => {
-    setExerciseToEdit(null)
-    setShowModal(true)
-  }
-
-  const handleCloseExerciseModal = (value: boolean) => {
+  const closeExerciseModal = (value: boolean) => {
     setShowModal(value)
 
-    if (!value && id) {
-      navigate({
-        to: '/treino/$id',
-        params: { id },
-        search: { openExercise: undefined },
-        replace: true,
-      })
-    }
+    if (!value && id)
+      navigate({ to: '/treino/$id', params: { id }, search: { openExercise: undefined }, replace: true })
 
     if (!value) setExerciseToEdit(null)
   }
@@ -101,7 +52,7 @@ export const Training = ({ id, openExercise = false }: TrainingProps) => {
     navigate({ to: '/' })
   }
 
-  if (isMissingTraining) {
+  if (isMissingTraining)
     return (
       <main className={styles.container}>
         <HeaderPage
@@ -115,10 +66,9 @@ export const Training = ({ id, openExercise = false }: TrainingProps) => {
           text="Volte para a tela inicial e escolha um treino válido."
           textLink="Voltar para a tela inicial"
           linkTo="/"
-        ></TextCtaCard>
+        />
       </main>
     )
-  }
 
   return (
     <main className={styles.container}>
@@ -133,8 +83,8 @@ export const Training = ({ id, openExercise = false }: TrainingProps) => {
       />
 
       {!!id && (
-        <section className={styles.actionsTraining}>
-          <button className={styles.primaryButton} onClick={openCreateExerciseModal}>
+        <div className={styles.actionsTraining}>
+          <button className={styles.primaryButton} onClick={() => openExerciseModal(null)}>
             <AddIcon /> Novo exercício
           </button>
 
@@ -145,61 +95,26 @@ export const Training = ({ id, openExercise = false }: TrainingProps) => {
               search={{ openExercise: undefined }}
               className={styles.primaryButton}
             >
-              <PlayArrowIcon />
-              Iniciar treino
+              <PlayArrowIcon /> Iniciar treino
             </Link>
           )}
 
-          <button
-            className={` ${styles.dangerButton}`}
-            onClick={() => setShowDeleteTrainingModal(true)}
-            aria-label={`Excluir treino ${trainingName}`}
-          >
+          <button className={styles.dangerButton} onClick={() => setShowDeleteTrainingModal(true)}>
             <DeleteForeverIcon /> Excluir treino
           </button>
-        </section>
+        </div>
       )}
 
-      <section className={styles.sectionCard}>
-        <h3 className={styles.cardTitle}>Detalhes do treino</h3>
+      <AddTraining id={id} trainingName={trainingName} setTrainingName={setTrainingName} />
 
-        <div className={styles.form}>
-          <div className={styles.inputContainer}>
-            <label className={styles.label} htmlFor="trainingName">
-              Nome do treino
-            </label>
-
-            <input
-              className={styles.input}
-              type="text"
-              name="trainingName"
-              id="trainingName"
-              value={trainingName}
-              onChange={(e) => setTrainingName(e.target.value)}
-              placeholder="Ex.: Segunda-feira, Upper A, Pernas"
-            />
-
-            {!!warning && <p className={styles.warning}>{warning}</p>}
-          </div>
-
-          <button className={styles.primaryButton} onClick={submitTraining} disabled={isSaveDisabled}>
-            Salvar
-          </button>
-
-          <button className={styles.ghostButton} onClick={() => navigate({ to: '/' })}>
-            Cancelar
-          </button>
-        </div>
-      </section>
-
-      <section className={styles.sectionCard}>
+      <div className={styles.sectionCard}>
         <div className={styles.sectionHeader}>
           <div className={styles.exerciseHeading}>
-            <h3 className={styles.exerciseTitle}>{trainingName || 'Exercícios do treino'}</h3>
-            <p className={styles.supportingText}>Visualize, reordene e mantenha o treino pronto para executar.</p>
+            <h2 className={styles.title}>{trainingName || 'Exercícios do treino'}</h2>
+            <p className={styles.text}>Visualize, reordene e mantenha o treino pronto para executar.</p>
           </div>
 
-          {currentExercises.length > 0 && (
+          {!!currentExercises?.length && (
             <span className={styles.exerciseCount}>
               {currentExercises.length === 1 ? '1 exercício' : `${currentExercises.length} exercícios`}
             </span>
@@ -213,14 +128,14 @@ export const Training = ({ id, openExercise = false }: TrainingProps) => {
           />
         )}
 
-        {!!id && !currentExercises.length && (
+        {!!id && !currentExercises?.length && (
           <TextCtaCard
             title="Nenhum exercício cadastrado ainda"
             text="Use o botão “Novo exercício” para adicionar o primeiro item deste treino."
           />
         )}
 
-        {!!currentExercises.length && (
+        {!!currentExercises?.length && (
           <ul className={styles.exerciseList}>
             {currentExercises.map((exercise, index) => (
               <ExerciseCard
@@ -230,7 +145,7 @@ export const Training = ({ id, openExercise = false }: TrainingProps) => {
                 exercises={currentExercises}
                 selectedTrainingId={id ?? ''}
                 moveExercise={moveExercise}
-                openEditExerciseModal={openEditExerciseModal}
+                openExerciseModal={openExerciseModal}
                 setExerciseToDelete={setExerciseToDelete}
               />
             ))}
@@ -238,16 +153,16 @@ export const Training = ({ id, openExercise = false }: TrainingProps) => {
         )}
 
         {!!id && (
-          <button className={styles.primaryButton} onClick={openCreateExerciseModal}>
+          <button className={styles.primaryButton} onClick={() => openExerciseModal(null)}>
             <AddIcon /> Novo exercício
           </button>
         )}
-      </section>
+      </div>
 
       <AddExercise
         key={`${showModal}-${exerciseToEdit?.id ?? 'new'}`}
         showModal={showModal}
-        setShowModal={handleCloseExerciseModal}
+        setShowModal={closeExerciseModal}
         idTraining={id ?? ''}
         exerciseToEdit={exerciseToEdit}
       />

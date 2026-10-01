@@ -4,7 +4,7 @@ import styles from './styles.module.scss'
 interface TextCtaCardProps {
   title: string
   text: string
-  textLink?: string
+  textLink?: React.ReactNode | string
   linkTo?: string
 }
 

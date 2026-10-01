@@ -27,8 +27,9 @@
   display: flex;
   justify-content: center;
   align-items: center;
+  gap: 8px;
   transition-duration: var(--transition-duration);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background-color: var(--color-accent-primary);
   padding: 8px 16px;
   width: 100%;

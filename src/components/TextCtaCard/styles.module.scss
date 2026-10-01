@@ -3,7 +3,7 @@
   flex-direction: column;
   gap: 8px;
   border: 1px dashed var(--color-border-primary);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: var(--gradient-surface-card);
   padding: 16px;
   width: 100%;
@@ -23,8 +23,9 @@
   display: flex;
   justify-content: center;
   align-items: center;
+  gap: 8px;
   transition-duration: var(--transition-duration);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background-color: var(--color-accent-primary);
   padding: 8px 16px;
   width: 100%;

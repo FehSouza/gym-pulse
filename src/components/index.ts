@@ -1,4 +1,5 @@
 export * from './AddExercise'
+export * from './AddTraining'
 export * from './ExerciseCard'
 export * from './Header'
 export * from './HeaderPage'

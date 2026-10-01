@@ -13,7 +13,7 @@ interface ExerciseCardProps {
   exercises: Exercise[]
   selectedTrainingId: string
   moveExercise: (trainingId: string, exerciseId: string, direction: 'up' | 'down') => void
-  openEditExerciseModal: (exercise: Exercise) => void
+  openExerciseModal: (exercise: Exercise) => void
   setExerciseToDelete: (exercise: Exercise) => void
 }
 
@@ -23,7 +23,7 @@ export const ExerciseCard = ({
   exercises,
   selectedTrainingId,
   moveExercise,
-  openEditExerciseModal,
+  openExerciseModal,
   setExerciseToDelete,
 }: ExerciseCardProps) => {
   const [showModal, setShowModal] = useState(false)
@@ -94,7 +94,7 @@ export const ExerciseCard = ({
         <div className={styles.manageActions}>
           <button
             className={styles.iconButton}
-            onClick={() => openEditExerciseModal(exercise)}
+            onClick={() => openExerciseModal(exercise)}
             aria-label={`Editar ${name}`}
           >
             <EditDocumentIcon />
