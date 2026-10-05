@@ -1,3 +1,4 @@
+import CloseIcon from '@mui/icons-material/Close'
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
 import { HeaderPage, Modal } from '..'
 import styles from './styles.module.scss'
@@ -10,24 +11,23 @@ interface ModalDeleteProps {
 }
 
 export const ModalDelete = ({ showModal, setShowModal, message, remove }: ModalDeleteProps) => {
+  if (!showModal) return null
+  if (!message?.trim() || !remove) return null
+
   return (
     <Modal isOpen={showModal} onClose={() => setShowModal(false)}>
-      <div className={styles.content}>
-        <HeaderPage eyebrow="Atenção" title="Confirmar exclusão" text={message} />
+      <HeaderPage eyebrow="Atenção" title="Confirmar exclusão" text={message} />
 
-        <div className={styles.modalCard}>
-          <p className={styles.helperText}>Essa ação é permanente e não poderá ser desfeita depois da confirmação.</p>
+      <p className={styles.text}>Essa ação é permanente e não poderá ser desfeita depois da confirmação.</p>
 
-          <div className={styles.modalActions}>
-            <button className={`${styles.removeButtonModal} ${styles.buttonModal}`} onClick={() => remove()}>
-              <DeleteForeverIcon /> Excluir
-            </button>
+      <div className={styles.modalActions}>
+        <button className={`${styles.removeButtonModal} ${styles.buttonModal}`} onClick={() => remove()}>
+          <DeleteForeverIcon /> Excluir
+        </button>
 
-            <button className={`${styles.cancelButtonModal} ${styles.buttonModal}`} onClick={() => setShowModal(false)}>
-              Cancelar
-            </button>
-          </div>
-        </div>
+        <button className={`${styles.cancelButtonModal} ${styles.buttonModal}`} onClick={() => setShowModal(false)}>
+          <CloseIcon /> Cancelar
+        </button>
       </div>
     </Modal>
   )

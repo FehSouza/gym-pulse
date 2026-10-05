@@ -1,23 +1,11 @@
-.content {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  width: 100%;
-}
-
-.modalCard {
+.list {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  margin-top: 24px;
 }
 
-.historyList {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.historyItem {
+.item {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -25,13 +13,14 @@
   border: 1px solid var(--color-border-primary);
   border-radius: var(--radius-control);
   background: var(--color-surface-muted);
-  padding: 16px;
+  padding: 8px 12px;
+  min-height: var(--control-height);
 }
 
 .currentBadge {
   border-radius: var(--radius-control);
   background-color: var(--color-accent-soft);
-  padding: 8px 12px;
+  padding: 4px 8px;
   height: fit-content;
   color: var(--color-accent-primary-hover);
   font-weight: 700;
@@ -43,8 +32,8 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 8px;
   transition-duration: var(--transition-duration);
+  margin-top: 24px;
   margin-bottom: 16px;
   border-radius: var(--radius-control);
   background-color: var(--color-accent-primary);
