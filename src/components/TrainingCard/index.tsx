@@ -4,27 +4,30 @@ import { Link } from '@tanstack/react-router'
 import { type Training } from '../../states'
 import styles from './styles.module.scss'
 
-export const TrainingCard = ({ item }: { item: Training }) => {
+interface TrainingCardProps {
+  item: Training
+}
+
+export const TrainingCard = ({ item }: TrainingCardProps) => {
   const id = item.id
   const name = item.name
   const exercises = item.exercises
   const hasExercises = !!exercises?.length
   const quantityExercises = exercises?.length || 0
 
-  const completedExercises = exercises.filter((exercise) => {
+  const completedExercises = exercises?.filter((exercise) => {
     const completedSets = item.session.completedSetsByExerciseId[exercise.id]?.filter(Boolean).length ?? 0
     const targetSets = exercise.type === 'Cardio' ? 1 : exercise.sets
 
     return completedSets >= targetSets
   }).length
   const weeklyProgress = quantityExercises ? Math.round((completedExercises / quantityExercises) * 100) : 0
+  const progressText = `${completedExercises}/${quantityExercises} ${quantityExercises === 1 ? 'exercício concluído' : 'exercícios concluídos'}`
 
   return (
     <li className={styles.container}>
       <div className={styles.header}>
-        <div className={styles.infos}>
-          <h3 className={styles.name}>{name}</h3>
-        </div>
+        <h3 className={styles.name}>{name}</h3>
 
         <div className={styles.actions}>
           {hasExercises && (
@@ -53,19 +56,11 @@ export const TrainingCard = ({ item }: { item: Training }) => {
 
       {hasExercises && (
         <div className={styles.progressSection}>
-          <div
-            className={styles.progressBar}
-            aria-hidden="true"
-            title={`${completedExercises}/${quantityExercises} exercícios concluídos na semana`}
-          >
+          <div className={styles.progressBar}>
             <div className={styles.progressFill} style={{ width: `${weeklyProgress}%` }} />
           </div>
 
-          <div className={styles.progressStats}>
-            <span className={styles.progressText}>
-              {completedExercises}/{quantityExercises} exercícios concluídos
-            </span>
-          </div>
+          <span className={styles.exercises}>{progressText}</span>
         </div>
       )}
     </li>

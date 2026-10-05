@@ -23,21 +23,15 @@
   gap: 12px;
 }
 
-.infos {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 4px;
-}
-
 .name {
+  display: -webkit-box;
+  line-clamp: 2;
   font-weight: 700;
   font-size: 16px;
-}
-
-.exercises {
-  color: var(--color-text-secondary);
-  font-size: 14px;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .actions {
@@ -45,6 +39,12 @@
   justify-content: flex-end;
   align-items: center;
   gap: 8px;
+  min-width: 92px;
+}
+
+.exercises {
+  color: var(--color-text-secondary);
+  font-size: 14px;
 }
 
 .primaryAction,
@@ -85,7 +85,7 @@
   border-radius: 999px;
   background-color: var(--color-surface-muted);
   width: 100%;
-  height: 4px;
+  height: 6px;
   overflow: hidden;
 }
 
@@ -93,16 +93,4 @@
   border-radius: 999px;
   background: linear-gradient(90deg, var(--color-accent-primary) 0%, var(--color-accent-primary-hover) 100%);
   height: 100%;
-}
-
-.progressStats {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-}
-
-.progressText {
-  color: var(--color-text-secondary);
-  font-size: 14px;
 }
