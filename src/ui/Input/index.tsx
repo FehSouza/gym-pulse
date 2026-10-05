@@ -4,14 +4,14 @@ interface InputProps {
   label: string
   name: string
   type: string
+  placeholder?: string
   value: string
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void
-  placeholder?: string
 }
 
-export const Input = ({ label, name, type, value, onChange, placeholder }: InputProps) => {
+export const Input = ({ label, name, type, placeholder, value, onChange }: InputProps) => {
   return (
-    <div className={styles.inputContainer}>
+    <div className={styles.container}>
       <label className={styles.label} htmlFor={name}>
         {label}
       </label>
