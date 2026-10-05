@@ -1,4 +1,4 @@
-.exerciseCard {
+.container {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -8,15 +8,13 @@
   padding: 16px;
 }
 
-.exerciseCardHeader {
+.content {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
+  gap: 8px;
 }
 
-.exerciseIndex {
+.index {
   display: flex;
-  flex-shrink: 0;
   justify-content: center;
   align-items: center;
   border-radius: var(--radius-control);
@@ -25,25 +23,26 @@
   height: var(--control-height);
   color: var(--color-background-primary);
   font-weight: 700;
+  font-size: 16px;
 }
 
-.exerciseMainInfo {
+.mainInfo {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  margin-left: 4px;
 }
 
-.exerciseName {
+.name {
   font-weight: 700;
   font-size: 16px;
 }
 
-.exerciseMeta {
+.meta {
   color: var(--color-text-secondary);
-  font-size: 14px;
 }
 
-.exerciseDetails {
+.details {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -51,17 +50,18 @@
   gap: 8px;
 }
 
-.exerciseBadge {
+.badge {
   border-radius: var(--radius-control);
   background-color: var(--color-surface-muted);
-  padding: 8px 12px;
-  font-size: 14px;
+  padding: 4px 12px;
+  height: fit-content;
+  font-weight: 700;
+  font-size: 12px;
 }
 
 .historyButton {
   transition-duration: var(--transition-duration);
   color: var(--color-text-secondary);
-  font-size: 14px;
   text-decoration: underline;
   text-underline-offset: 2px;
 
@@ -70,12 +70,11 @@
   }
 }
 
-.exerciseNotes {
+.notes {
   color: var(--color-text-secondary);
-  font-size: 14px;
 }
 
-.exerciseActions {
+.actions {
   display: flex;
   flex-wrap: nowrap;
   justify-content: space-between;
@@ -83,15 +82,8 @@
   gap: 12px;
 }
 
-.reorderActions,
-.manageActions {
-  display: flex;
-  gap: 12px;
-}
-
 .iconButton {
   display: flex;
-  flex: 0 0 auto;
   justify-content: center;
   align-items: center;
   transition-duration: var(--transition-duration);
@@ -108,7 +100,7 @@
   }
 
   &:disabled {
-    opacity: 0.35;
+    opacity: 0.45;
     cursor: not-allowed;
   }
 }

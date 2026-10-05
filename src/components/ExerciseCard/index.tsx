@@ -30,48 +30,36 @@ export const ExerciseCard = ({
 
   const { id, type, name, sets, reps, duration, weight, notes } = exercise
   const currentWeight = weight?.[0]?.value
-  const hasWeight = currentWeight !== undefined && currentWeight !== ''
+  const isForce = type === 'Força'
 
   return (
-    <li className={styles.exerciseCard}>
-      <div className={styles.exerciseCardHeader}>
-        <span className={styles.exerciseIndex}>{index + 1}</span>
-        <div className={styles.exerciseMainInfo}>
-          <h4 className={styles.exerciseName}>{name}</h4>
-          {type === 'Força' && (
-            <p className={styles.exerciseMeta}>
-              {sets === 1 ? '1 série' : `${sets} séries`} x {reps === 1 ? '1 repetição' : `${reps} repetições`}
-            </p>
-          )}
-
-          {type === 'Cardio' && <p className={styles.exerciseMeta}>{duration}</p>}
+    <li className={styles.container}>
+      <div className={styles.content}>
+        <span className={styles.index}>{index + 1}</span>
+        <div className={styles.mainInfo}>
+          <h4 className={styles.name}>{name}</h4>
+          <p className={styles.meta}>
+            {isForce
+              ? `${sets === 1 ? '1 série' : `${sets} séries`} x ${reps === 1 ? '1 repetição' : `${reps} repetições`}`
+              : duration}
+          </p>
         </div>
       </div>
 
-      <div className={styles.exerciseDetails}>
-        {type === 'Força' && (
-          <span className={styles.exerciseBadge}>
-            {hasWeight ? `${currentWeight} kg` : 'Sem carga definida'}
-          </span>
-        )}
-
-        {type === 'Cardio' && (
-          <span className={styles.exerciseBadge}>
-            {hasWeight ? `${currentWeight}` : 'Sem intensidade definida'}
-          </span>
-        )}
-
+      <div className={styles.details}>
+        {isForce && <span className={styles.badge}>{currentWeight ? `${currentWeight} kg` : 'Sem carga'}</span>}
+        {!isForce && <span className={styles.badge}>{currentWeight ? `${currentWeight}` : 'Sem intensidade'}</span>}
         {!!weight?.length && (
           <button className={styles.historyButton} onClick={() => setShowModal(true)}>
-            {type === 'Força' ? 'Histórico de carga' : 'Histórico de intensidade'}
+            {`Histórico de ${isForce ? 'carga' : 'intensidade'}`}
           </button>
         )}
       </div>
 
-      {!!notes && <p className={styles.exerciseNotes}>{notes}</p>}
+      {!!notes && <p className={styles.notes}>{notes}</p>}
 
-      <div className={styles.exerciseActions}>
-        <div className={styles.reorderActions}>
+      <div className={styles.actions}>
+        <div className={styles.content}>
           <button
             className={styles.iconButton}
             onClick={() => moveExercise(selectedTrainingId, id, 'up')}
@@ -91,7 +79,7 @@ export const ExerciseCard = ({
           </button>
         </div>
 
-        <div className={styles.manageActions}>
+        <div className={styles.content}>
           <button
             className={styles.iconButton}
             onClick={() => openExerciseModal(exercise)}
