@@ -178,7 +178,7 @@ export const AddExercise = ({ showModal, setShowModal, idTraining, exerciseEdit 
 
         <div className={styles.buttons}>
           <button className={styles.button} onClick={submitExercise}>
-            <SaveIcon /> {exerciseEdit ? 'Salvar alterações' : 'Salvar'}
+            <SaveIcon /> {exerciseEdit ? 'Salvar edição' : 'Salvar'}
           </button>
 
           <button className={`${styles.cancelButton} ${styles.button}`} onClick={() => setShowModal(false)}>
