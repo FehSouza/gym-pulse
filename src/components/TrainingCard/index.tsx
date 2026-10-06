@@ -17,7 +17,7 @@ export const TrainingCard = ({ item }: TrainingCardProps) => {
 
   const completedExercises = exercises?.filter((exercise) => {
     const completedSets = item.session.completedSetsByExerciseId[exercise.id]?.filter(Boolean).length ?? 0
-    const targetSets = exercise.type === 'Cardio' ? 1 : exercise.sets
+    const targetSets = exercise.type === 'cardio' ? 1 : exercise.sets
 
     return completedSets >= targetSets
   }).length

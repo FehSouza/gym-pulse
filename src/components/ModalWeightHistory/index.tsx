@@ -3,7 +3,7 @@ import styles from './styles.module.scss'
 
 interface ModalWeightHistoryProps {
   history: { value?: number | string; date?: string }[]
-  type: 'Força' | 'Cardio'
+  type: 'strength' | 'cardio'
   showModal: boolean
   setShowModal: (value: boolean) => void
 }
@@ -11,15 +11,15 @@ interface ModalWeightHistoryProps {
 interface ListItemProps {
   entry: { value?: number | string; date?: string }
   index: number
-  isForce: boolean
+  isStrength: boolean
 }
 
-const ListItem = ({ entry, index, isForce }: ListItemProps) => (
+const ListItem = ({ entry, index, isStrength }: ListItemProps) => (
   <li className={styles.item}>
     <strong>{entry.date}</strong>
     {index === 0 && <span className={styles.currentBadge}>Atual</span>}
     <strong>
-      {entry.value} {isForce ? 'kg' : ''}
+      {entry.value} {isStrength ? 'kg' : ''}
     </strong>
   </li>
 )
@@ -40,19 +40,19 @@ export const ModalWeightHistory = ({ history, type, showModal, setShowModal }: M
 
   if (!formattedHistory?.length) return null
 
-  const isForce = type === 'Força'
+  const isStrength = type === 'strength'
 
   return (
     <Modal isOpen={showModal} onClose={() => setShowModal(false)}>
       <HeaderPage
         eyebrow="Progressão"
-        title={`Histórico de ${isForce ? 'cargas' : 'intensidades'}`}
-        text={`Consulte as ${isForce ? 'cargas' : 'intensidades'} já salvas para acompanhar a evolução do exercício.`}
+        title={`Histórico de ${isStrength ? 'cargas' : 'intensidades'}`}
+        text={`Consulte as ${isStrength ? 'cargas' : 'intensidades'} já salvas para acompanhar a evolução do exercício.`}
       />
 
       <ul className={styles.list}>
         {formattedHistory.map((entry, index) => (
-          <ListItem key={`${entry.date}-${entry.value}-${index}`} entry={entry} index={index} isForce={isForce} />
+          <ListItem key={`${entry.date}-${entry.value}-${index}`} entry={entry} index={index} isStrength={isStrength} />
         ))}
       </ul>
 

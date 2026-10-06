@@ -16,7 +16,7 @@ export const Training = ({ id, openExercise = false }: TrainingProps) => {
   const navigate = useNavigate()
   const { training, removeTraining, moveExercise, removeExercise } = useTraining()
   const [trainingName, setTrainingName] = useState(() => training.find((t) => t.id === id)?.name ?? '')
-  const [exerciseToEdit, setExerciseToEdit] = useState<Exercise | null>(null)
+  const [exerciseEdit, setexerciseEdit] = useState<Exercise | null>(null)
   const [exerciseToDelete, setExerciseToDelete] = useState<Exercise | null>(null)
   const [showModal, setShowModal] = useState(openExercise)
   const [showDeleteTrainingModal, setShowDeleteTrainingModal] = useState(false)
@@ -26,7 +26,7 @@ export const Training = ({ id, openExercise = false }: TrainingProps) => {
   const currentExercises = currentTraining?.exercises ?? []
 
   const openExerciseModal = (exercise: Exercise | null) => {
-    setExerciseToEdit(exercise)
+    setexerciseEdit(exercise)
     setShowModal(true)
   }
 
@@ -36,7 +36,7 @@ export const Training = ({ id, openExercise = false }: TrainingProps) => {
     if (!value && id)
       navigate({ to: '/treino/$id', params: { id }, search: { openExercise: undefined }, replace: true })
 
-    if (!value) setExerciseToEdit(null)
+    if (!value) setexerciseEdit(null)
   }
 
   const handleRemoveExercise = () => {
@@ -160,11 +160,11 @@ export const Training = ({ id, openExercise = false }: TrainingProps) => {
       </div>
 
       <AddExercise
-        key={`${showModal}-${exerciseToEdit?.id ?? 'new'}`}
+        key={`${showModal}-${exerciseEdit?.id ?? 'new'}`}
         showModal={showModal}
         setShowModal={closeExerciseModal}
         idTraining={id ?? ''}
-        exerciseToEdit={exerciseToEdit}
+        exerciseEdit={exerciseEdit}
       />
 
       <ModalDelete

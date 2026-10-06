@@ -11,6 +11,11 @@
   font-size: 12px;
 }
 
+.optional {
+  color: var(--color-text-secondary);
+  font-weight: 400;
+}
+
 .input {
   transition-duration: var(--transition-duration);
   outline: none;

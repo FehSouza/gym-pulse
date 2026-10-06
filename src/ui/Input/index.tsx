@@ -2,6 +2,7 @@ import styles from './styles.module.scss'
 
 interface InputProps {
   label: string
+  optionalLabel?: string
   name: string
   type: string
   placeholder?: string
@@ -9,11 +10,11 @@ interface InputProps {
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void
 }
 
-export const Input = ({ label, name, type, placeholder, value, onChange }: InputProps) => {
+export const Input = ({ label, optionalLabel, name, type, placeholder, value, onChange }: InputProps) => {
   return (
     <div className={styles.container}>
       <label className={styles.label} htmlFor={name}>
-        {label}
+        {label} {optionalLabel && <span className={styles.optional}>{optionalLabel}</span>}
       </label>
       <input
         className={styles.input}

@@ -21,7 +21,7 @@ const getCurrentWeekKey = (referenceDate = new Date()) => {
 
 export interface Exercise {
   id: string
-  type: 'Força' | 'Cardio'
+  type: 'strength' | 'cardio'
   name: string
   sets: number
   reps: number
@@ -72,7 +72,7 @@ const normalizeTrainingSession = (
     completedSetsByExerciseId: Object.fromEntries(
       exercises.map((exercise) => [
         exercise.id,
-        Array.from({ length: exercise.type === 'Cardio' ? 1 : exercise.sets }, (_, index) => {
+        Array.from({ length: exercise.type === 'cardio' ? 1 : exercise.sets }, (_, index) => {
           if (options?.resetCompletedSets) return false
           return session?.completedSetsByExerciseId?.[exercise.id]?.[index] ?? false
         }),
@@ -87,7 +87,7 @@ const normalizeTraining = (training: TrainingDraft) => {
   const shouldResetForNewWeek = training.session?.lastResetWeekKey !== currentWeekKey
   const exercises: Exercise[] = training.exercises.map((exercise) => ({
     ...exercise,
-    type: exercise.type === 'Cardio' ? 'Cardio' : 'Força',
+    type: (exercise.type as string) === 'cardio' || (exercise.type as string) === 'Cardio' ? 'cardio' : 'strength',
     sets: Number.isInteger(exercise.sets) && exercise.sets > 0 ? exercise.sets : 1,
     reps: Number.isInteger(exercise.reps) && exercise.reps > 0 ? exercise.reps : 1,
     duration: typeof exercise.duration === 'string' ? exercise.duration : '',

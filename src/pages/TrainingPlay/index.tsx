@@ -50,7 +50,7 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
 
   const completedExercisesCount = currentExercises.filter((exercise) => {
     const completedSets = completedSetsByExerciseId[exercise.id]?.filter(Boolean).length ?? 0
-    return completedSets >= (exercise.type === 'Cardio' ? 1 : exercise.sets)
+    return completedSets >= (exercise.type === 'cardio' ? 1 : exercise.sets)
   }).length
   const progress = currentExercises.length ? Math.round((completedExercisesCount / currentExercises.length) * 100) : 0
 
@@ -108,12 +108,12 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
     const currentWeightHistory = exercise.weight ?? []
     const currentWeightValue = currentWeightHistory[0]?.value
     const nextWeightValue = nextWeightInput
-      ? exercise.type === 'Força'
+      ? exercise.type === 'strength'
         ? Number(nextWeightInput)
         : nextWeightInput
       : undefined
 
-    if (exercise.type === 'Força' && nextWeightInput && Number.isNaN(nextWeightValue)) {
+    if (exercise.type === 'strength' && nextWeightInput && Number.isNaN(nextWeightValue)) {
       setWeightFeedback('Informe uma carga válida para salvar.')
       return
     }
@@ -138,7 +138,7 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
       ...currentState,
       [exercise.id]: nextWeightValue === undefined ? '' : String(nextWeightValue),
     }))
-    setWeightFeedback(`${exercise.type === 'Força' ? 'Carga' : 'Intensidade'} salva no exercício.`)
+    setWeightFeedback(`${exercise.type === 'strength' ? 'Carga' : 'Intensidade'} salva no exercício.`)
   }
 
   const resetSession = () => {
@@ -188,7 +188,7 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
   const currentExerciseCompletedSets = completedSetsByExerciseId[currentExercise.id] ?? []
   const completedSetsForCurrentExercise = currentExerciseCompletedSets.filter(Boolean).length
   const isCurrentExerciseDone =
-    completedSetsForCurrentExercise >= (currentExercise.type === 'Cardio' ? 1 : currentExercise.sets)
+    completedSetsForCurrentExercise >= (currentExercise.type === 'cardio' ? 1 : currentExercise.sets)
   const currentWeightInput = weightInputByExerciseId[currentExercise.id] ?? ''
   const currentNotesInput = notesInputByExerciseId[currentExercise.id] ?? ''
   const isNotesSaveDisabled = currentNotesInput.trim() === (currentExercise.notes ?? '').trim()
@@ -267,7 +267,7 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
           <ul className={styles.exerciseRailList}>
             {currentExercises.map((exercise, index) => {
               const completedSets = completedSetsByExerciseId[exercise.id]?.filter(Boolean).length ?? 0
-              const targetSets = exercise.type === 'Cardio' ? 1 : exercise.sets
+              const targetSets = exercise.type === 'cardio' ? 1 : exercise.sets
               const isCompleted = completedSets >= targetSets
               const isActive = index === resolvedExerciseIndex
               const id = exercise.id
@@ -285,7 +285,7 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
                     <span className={styles.exerciseRailCopy}>
                       <strong className={styles.exerciseName}>{name}</strong>
                       <span className={styles.exerciseMeta}>
-                        {exercise.type === 'Cardio'
+                        {exercise.type === 'cardio'
                           ? isCompleted
                             ? 'Concluído'
                             : 'Pendente'
@@ -312,7 +312,7 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
             <span className={styles.exerciseStatus}>{isCurrentExerciseDone ? 'Concluído' : 'Em andamento'}</span>
           </div>
 
-          {currentExercise.type === 'Força' && (
+          {currentExercise.type === 'strength' && (
             <div className={styles.exerciseMetaCard}>
               <div className={styles.targetControl}>
                 <span className={styles.targetLabel}>Séries</span>
@@ -384,7 +384,7 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
             </div>
           )}
 
-          {currentExercise.type === 'Cardio' && (
+          {currentExercise.type === 'cardio' && (
             <div className={styles.setsSection}>
               <div className={styles.sectionHeading}>
                 <h4>Duração</h4>
@@ -395,7 +395,7 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
 
           <div className={styles.weightPanel}>
             <div className={styles.sectionHeading}>
-              <h4>{currentExercise.type === 'Força' ? 'Carga - kg' : 'Intensidade'}</h4>
+              <h4>{currentExercise.type === 'strength' ? 'Carga - kg' : 'Intensidade'}</h4>
             </div>
 
             <div className={styles.weightForm}>
@@ -403,9 +403,9 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
                 <input
                   id={`weight-${currentExercise.id}`}
                   className={styles.weightInput}
-                  type={currentExercise.type === 'Força' ? 'number' : 'text'}
-                  min={currentExercise.type === 'Força' ? '0' : undefined}
-                  step={currentExercise.type === 'Força' ? '0.5' : undefined}
+                  type={currentExercise.type === 'strength' ? 'number' : 'text'}
+                  min={currentExercise.type === 'strength' ? '0' : undefined}
+                  step={currentExercise.type === 'strength' ? '0.5' : undefined}
                   value={currentWeightInput}
                   onChange={(event) => {
                     const value = event.target.value
@@ -417,7 +417,7 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
 
                     if (weightFeedback) setWeightFeedback('')
                   }}
-                  placeholder={currentExercise.type === 'Força' ? 'Ex.: 40' : 'Ex.: alta, média, 7 km/h'}
+                  placeholder={currentExercise.type === 'strength' ? 'Ex.: 40' : 'Ex.: alta, média, 7 km/h'}
                 />
               </label>
 
@@ -426,7 +426,7 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
               </button>
             </div>
 
-            {currentExercise.type === 'Força' && (
+            {currentExercise.type === 'strength' && (
               <div className={styles.weightPresets} aria-label="Adicionar carga">
                 {[1, 2, 5, 10].map((amount) => (
                   <button key={amount} className={styles.ghostButton} onClick={() => addWeight(amount)}>
@@ -461,7 +461,7 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
             </button>
           </div>
 
-          {currentExercise.type === 'Força' && (
+          {currentExercise.type === 'strength' && (
             <div className={styles.setsSection}>
               <div className={styles.sectionHeading}>
                 <h4>Séries</h4>
@@ -486,7 +486,7 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
             </div>
           )}
 
-          {currentExercise.type === 'Cardio' && (
+          {currentExercise.type === 'cardio' && (
             <div className={styles.setsSection}>
               <button
                 className={`${styles.setButton} ${isCurrentExerciseDone ? styles.setButtonDone : ''}`.trim()}
