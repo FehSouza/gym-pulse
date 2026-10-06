@@ -31,6 +31,9 @@ export const AddExercise = ({ showModal, setShowModal, idTraining, exerciseEdit 
   const normalizedWeight = weight.trim()
   const normalizedNotes = notes.trim()
 
+  const isStrength = exerciseType === 'strength'
+  const isCardio = exerciseType === 'cardio'
+
   const warningText = (message: string) => {
     setWarning(message)
     return setTimeout(() => setWarning(''), 4000)
@@ -38,9 +41,11 @@ export const AddExercise = ({ showModal, setShowModal, idTraining, exerciseEdit 
 
   const submitExercise = () => {
     if (!normalizedName) return warningText('O nome do exercício é obrigatório.')
-    if (exerciseType === 'strength' && !normalizedSets) return warningText('O número de séries é obrigatório.')
-    if (exerciseType === 'strength' && !normalizedReps) return warningText('O número de repetições é obrigatório.')
-    if (exerciseType === 'cardio' && !normalizedDuration) return warningText('O tempo de duração é obrigatório.')
+    if (isStrength && !normalizedSets) return warningText('O número de séries é obrigatório.')
+    if (isStrength && !normalizedReps) return warningText('O número de repetições é obrigatório.')
+    if (isStrength && !!normalizedWeight && Number(normalizedWeight) <= 0)
+      return warningText('O peso deve ser maior que zero.')
+    if (isCardio && !normalizedDuration) return warningText('O tempo de duração é obrigatório.')
 
     const currentTraining = training.find((t) => t.id === idTraining)
 
@@ -97,15 +102,15 @@ export const AddExercise = ({ showModal, setShowModal, idTraining, exerciseEdit 
 
           <div className={styles.row}>
             <button
-              className={[styles.typeItem, exerciseType === 'strength' ? styles.active : ''].join(' ')}
-              aria-pressed={exerciseType === 'strength'}
+              className={[styles.typeItem, isStrength ? styles.active : ''].join(' ')}
+              aria-pressed={isStrength}
               onClick={() => setExerciseType('strength')}
             >
               Força
             </button>
             <button
-              className={[styles.typeItem, exerciseType === 'cardio' ? styles.active : ''].join(' ')}
-              aria-pressed={exerciseType === 'cardio'}
+              className={[styles.typeItem, isCardio ? styles.active : ''].join(' ')}
+              aria-pressed={isCardio}
               onClick={() => setExerciseType('cardio')}
             >
               Cardio
@@ -119,10 +124,10 @@ export const AddExercise = ({ showModal, setShowModal, idTraining, exerciseEdit 
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder={exerciseType === 'strength' ? 'Ex.: agachamento, supino reto' : 'Ex.: corrida, ciclismo'}
+          placeholder={isStrength ? 'Ex.: agachamento, supino reto' : 'Ex.: corrida, ciclismo'}
         />
 
-        {exerciseType === 'strength' && (
+        {isStrength && (
           <div className={styles.row}>
             <Input
               label="Séries"
@@ -144,7 +149,7 @@ export const AddExercise = ({ showModal, setShowModal, idTraining, exerciseEdit 
           </div>
         )}
 
-        {exerciseType === 'cardio' && (
+        {isCardio && (
           <Input
             label={'Duração'}
             name="duration"
@@ -156,13 +161,13 @@ export const AddExercise = ({ showModal, setShowModal, idTraining, exerciseEdit 
         )}
 
         <Input
-          label={exerciseType === 'strength' ? 'Carga' : 'Intensidade'}
-          optionalLabel={exerciseType === 'strength' ? '(kg)' : undefined}
+          label={isStrength ? 'Carga' : 'Intensidade'}
+          optionalLabel={isStrength ? '(kg)' : undefined}
           name="weight"
-          type={exerciseType === 'strength' ? 'number' : 'text'}
+          type={isStrength ? 'number' : 'text'}
           value={weight}
           onChange={(e) => setWeight(e.target.value)}
-          placeholder={exerciseType === 'strength' ? 'Ex.: 40' : 'Ex.: alta, média, baixa, 7 km/h'}
+          placeholder={isStrength ? 'Ex.: 40' : 'Ex.: alta, média, baixa, 7 km/h'}
         />
 
         <Textarea
