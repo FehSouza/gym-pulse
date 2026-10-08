@@ -2,6 +2,7 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight'
 import PlayArrowIcon from '@mui/icons-material/PlayArrow'
 import { Link } from '@tanstack/react-router'
 import { type Training } from '../../states'
+import { getCompletedSetsCount, getExerciseSetTarget } from '../../utils'
 import styles from './styles.module.scss'
 
 interface TrainingCardProps {
@@ -15,14 +16,15 @@ export const TrainingCard = ({ item }: TrainingCardProps) => {
   const hasExercises = !!exercises?.length
   const quantityExercises = exercises?.length || 0
 
-  const completedExercises = exercises?.filter((exercise) => {
-    const completedSets = item.session.completedSetsByExerciseId[exercise.id]?.filter(Boolean).length ?? 0
-    const targetSets = exercise.type === 'cardio' ? 1 : exercise.sets
+  const completedExercisesCount = exercises.filter((exercise) => {
+    const completedSets = item.session.completedSetsByExerciseId[exercise.id]
+    const completedSetsCount = getCompletedSetsCount(completedSets)
+    const targetSetsCount = getExerciseSetTarget(exercise)
 
-    return completedSets >= targetSets
+    return completedSetsCount >= targetSetsCount
   }).length
-  const weeklyProgress = quantityExercises ? Math.round((completedExercises / quantityExercises) * 100) : 0
-  const progressText = `${completedExercises}/${quantityExercises} ${quantityExercises === 1 ? 'exercício concluído' : 'exercícios concluídos'}`
+  const weeklyProgress = quantityExercises ? Math.round((completedExercisesCount / quantityExercises) * 100) : 0
+  const progressText = `${completedExercisesCount}/${quantityExercises} ${quantityExercises === 1 ? 'exercício concluído' : 'exercícios concluídos'}`
 
   return (
     <li className={styles.container}>

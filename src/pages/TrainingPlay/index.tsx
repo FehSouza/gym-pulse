@@ -4,9 +4,10 @@ import SaveIcon from '@mui/icons-material/Save'
 import SkipNextIcon from '@mui/icons-material/SkipNext'
 import SkipPreviousIcon from '@mui/icons-material/SkipPrevious'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { useEffect, useRef, useState } from 'react'
-import { HeaderPage, TextCtaCard } from '../../components'
+import { useEffect, useState } from 'react'
+import { ExerciseRail, HeaderPage, TextCtaCard } from '../../components'
 import { useTraining, type Exercise } from '../../states'
+import { getCompletedSetsCount, getExerciseSetTarget } from '../../utils'
 import styles from './styles.module.scss'
 
 interface TrainingPlayProps {
@@ -15,25 +16,43 @@ interface TrainingPlayProps {
 
 export const TrainingPlay = ({ id }: TrainingPlayProps) => {
   const navigate = useNavigate()
+  const { training, editExercise, toggleExerciseSet, resetTrainingSession, syncTrainingSession } = useTraining()
+  const [currentExerciseIndex, setCurrentExerciseIndex] = useState(0)
 
-  const { editExercise, toggleExerciseSet, resetTrainingSession, syncTrainingSession } = useTraining()
-
-  const currentTraining = useTraining((state) => state.training.find((item) => item.id === id))
+  const currentTraining = training.find((item) => item.id === id)
   const currentExercises = currentTraining?.exercises ?? []
+  const currentExercisesTotal = currentExercises.length
+  const hasExercises = currentExercisesTotal > 0
+
+  const resetSession = () => {
+    resetTrainingSession(id)
+    setCurrentExerciseIndex(0)
+  }
+
   const completedSetsByExerciseId = currentTraining?.session.completedSetsByExerciseId ?? {}
 
-  const [currentExerciseIndex, setCurrentExerciseIndex] = useState(0)
+  const isExerciseCompleted = (exercise: Exercise) => {
+    const completedSets = completedSetsByExerciseId[exercise.id] ?? []
+    const completedSetsCount = getCompletedSetsCount(completedSets)
+    const targetSetsCount = getExerciseSetTarget(exercise)
+    return completedSetsCount >= targetSetsCount
+  }
+  const completedExercisesCount = currentExercises.filter(isExerciseCompleted).length
+  const progress = currentExercisesTotal === 0 ? 0 : Math.round((completedExercisesCount / currentExercisesTotal) * 100)
+
+  const resolvedExerciseIndex = hasExercises ? Math.min(currentExerciseIndex, currentExercisesTotal - 1) : 0
+
+  // Review
+
   const [weightInputByExerciseId, setWeightInputByExerciseId] = useState<Record<string, string>>(() =>
     Object.fromEntries(
       currentExercises.map((exercise) => [
         exercise.id,
-        exercise.weight?.[0]?.value !== undefined ? String(exercise.weight[0].value) : '',
+        exercise.weight?.[0]?.value ? String(exercise.weight[0].value ?? '') : '',
       ])
     )
   )
   const [weightFeedback, setWeightFeedback] = useState('')
-  const [isExerciseHeaderSticky, setIsExerciseHeaderSticky] = useState(false)
-  const exerciseHeaderRef = useRef<HTMLDivElement>(null)
   const [notesInputByExerciseId, setNotesInputByExerciseId] = useState<Record<string, string>>(() =>
     Object.fromEntries(currentExercises.map((exercise) => [exercise.id, exercise.notes ?? '']))
   )
@@ -45,31 +64,7 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
     )
   )
 
-  const hasExercises = currentExercises.length > 0
-  const resolvedExerciseIndex = hasExercises ? Math.min(currentExerciseIndex, currentExercises.length - 1) : 0
-
-  const completedExercisesCount = currentExercises.filter((exercise) => {
-    const completedSets = completedSetsByExerciseId[exercise.id]?.filter(Boolean).length ?? 0
-    return completedSets >= (exercise.type === 'cardio' ? 1 : exercise.sets)
-  }).length
-  const progress = currentExercises.length ? Math.round((completedExercisesCount / currentExercises.length) * 100) : 0
-
   useEffect(() => syncTrainingSession(id), [id, syncTrainingSession])
-
-  useEffect(() => {
-    const updateStickyState = () => {
-      const headerTop = exerciseHeaderRef.current?.getBoundingClientRect().top
-
-      if (headerTop === undefined) return
-
-      setIsExerciseHeaderSticky(headerTop <= 64)
-    }
-
-    updateStickyState()
-    window.addEventListener('scroll', updateStickyState, { passive: true })
-
-    return () => window.removeEventListener('scroll', updateStickyState)
-  }, [])
 
   useEffect(() => {
     if (!weightFeedback) return
@@ -141,12 +136,7 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
     setWeightFeedback(`${exercise.type === 'strength' ? 'Carga' : 'Intensidade'} salva no exercício.`)
   }
 
-  const resetSession = () => {
-    resetTrainingSession(id)
-    setCurrentExerciseIndex(0)
-  }
-
-  if (!currentTraining) {
+  if (!currentTraining)
     return (
       <main className={styles.container}>
         <HeaderPage
@@ -154,7 +144,6 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
           title="Modo treino"
           text="Esse treino não está mais disponível para execução."
         />
-
         <TextCtaCard
           title="Treino não encontrado"
           text="Volte para a tela inicial e escolha um treino válido."
@@ -163,9 +152,8 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
         />
       </main>
     )
-  }
 
-  if (!hasExercises) {
+  if (!hasExercises)
     return (
       <main className={styles.container}>
         <HeaderPage
@@ -173,7 +161,6 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
           title={currentTraining.name}
           text="Passe pelos exercícios na ordem e marque as séries conforme concluir."
         />
-
         <TextCtaCard
           title="Sem exercícios para executar"
           text="Cadastre pelo menos um exercício antes de iniciar a sessão."
@@ -182,13 +169,12 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
         />
       </main>
     )
-  }
 
   const currentExercise = currentExercises[resolvedExerciseIndex]
+  const isCurrentExerciseDone = isExerciseCompleted(currentExercise)
   const currentExerciseCompletedSets = completedSetsByExerciseId[currentExercise.id] ?? []
-  const completedSetsForCurrentExercise = currentExerciseCompletedSets.filter(Boolean).length
-  const isCurrentExerciseDone =
-    completedSetsForCurrentExercise >= (currentExercise.type === 'cardio' ? 1 : currentExercise.sets)
+  const completedSetsForCurrentExercise = getCompletedSetsCount(currentExerciseCompletedSets)
+
   const currentWeightInput = weightInputByExerciseId[currentExercise.id] ?? ''
   const currentNotesInput = notesInputByExerciseId[currentExercise.id] ?? ''
   const isNotesSaveDisabled = currentNotesInput.trim() === (currentExercise.notes ?? '').trim()
@@ -236,7 +222,7 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
         text="Passe pelos exercícios na ordem e marque as séries conforme concluir."
       />
 
-      <div className={styles.heroActions}>
+      <div className={styles.buttonsContainer}>
         <Link to="/treino/$id" params={{ id }} search={{ openExercise: undefined }} className={styles.primaryButton}>
           <EditDocumentIcon /> Editar treino
         </Link>
@@ -246,282 +232,255 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
         </button>
       </div>
 
-      <section className={styles.summaryCard}>
+      <section className={styles.contentCard}>
         <HeaderPage eyebrow="Progresso geral" text={`${progress}% concluído`} />
 
-        <div className={styles.progressSection}>
+        <div className={styles.progressContent}>
           <div className={styles.progressBar} aria-hidden="true">
             <div className={styles.progressFill} style={{ width: `${progress}%` }} />
           </div>
 
-          <span className={styles.supportingText}>
-            {completedExercisesCount}/{currentExercises.length} exercícios
+          <span className={styles.text}>
+            {completedExercisesCount}/{currentExercisesTotal} exercícios
           </span>
         </div>
       </section>
 
-      <section className={styles.sessionLayout}>
-        <aside className={styles.exerciseRail}>
-          <HeaderPage eyebrow="Fila do treino" text="Toque para ir direto ao exercício desejado." />
+      <section className={styles.contentCard}>
+        <HeaderPage eyebrow="Fila do treino" text="Toque para ir direto ao exercício desejado." />
 
-          <ul className={styles.exerciseRailList}>
-            {currentExercises.map((exercise, index) => {
-              const completedSets = completedSetsByExerciseId[exercise.id]?.filter(Boolean).length ?? 0
-              const targetSets = exercise.type === 'cardio' ? 1 : exercise.sets
-              const isCompleted = completedSets >= targetSets
-              const isActive = index === resolvedExerciseIndex
-              const id = exercise.id
-              const name = exercise.name
-              const sets = targetSets
-
-              return (
-                <li key={id}>
-                  <button
-                    className={`${styles.exerciseRailButton} ${isActive ? styles.exerciseRailButtonActive : ''}`.trim()}
-                    onClick={() => setCurrentExerciseIndex(index)}
-                  >
-                    <span className={styles.exerciseRailIndex}>{index + 1}</span>
-
-                    <span className={styles.exerciseRailCopy}>
-                      <strong className={styles.exerciseName}>{name}</strong>
-                      <span className={styles.exerciseMeta}>
-                        {exercise.type === 'cardio'
-                          ? isCompleted
-                            ? 'Concluído'
-                            : 'Pendente'
-                          : `${completedSets}/${sets} séries ${isCompleted ? 'concluídas' : 'marcadas'}`}
-                      </span>
-                    </span>
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
-        </aside>
-
-        <section className={styles.exerciseCard}>
-          <div
-            ref={exerciseHeaderRef}
-            className={`${styles.exerciseHeader} ${isExerciseHeaderSticky ? styles.exerciseHeaderSticky : ''}`.trim()}
-          >
-            <div className={styles.exerciseHeading}>
-              <p className={styles.summaryLabel}>Exercício {resolvedExerciseIndex + 1}</p>
-              <h3 className={styles.exerciseName}>{currentExercise.name}</h3>
-            </div>
-
-            <span className={styles.exerciseStatus}>{isCurrentExerciseDone ? 'Concluído' : 'Em andamento'}</span>
-          </div>
-
-          {currentExercise.type === 'strength' && (
-            <div className={styles.exerciseMetaCard}>
-              <div className={styles.targetControl}>
-                <span className={styles.targetLabel}>Séries</span>
-                <div className={styles.targetActions}>
-                  <button
-                    className={styles.targetButton}
-                    onClick={() => adjustExerciseTarget(currentExercise, 'sets', -1)}
-                    aria-label="Diminuir séries"
-                  >
-                    −
-                  </button>
-                  <input
-                    className={styles.targetInput}
-                    type="number"
-                    min="1"
-                    value={currentTargetInput.sets}
-                    onChange={(event) =>
-                      setTargetInputByExerciseId((currentState) => ({
-                        ...currentState,
-                        [currentExercise.id]: { ...currentTargetInput, sets: event.target.value },
-                      }))
-                    }
-                    onBlur={(event) => saveExerciseTarget(currentExercise, 'sets', event.target.value)}
-                    aria-label="Quantidade de séries"
-                  />
-                  <button
-                    className={styles.targetButton}
-                    onClick={() => adjustExerciseTarget(currentExercise, 'sets', 1)}
-                    aria-label="Aumentar séries"
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-
-              <div className={styles.targetControl}>
-                <span className={styles.targetLabel}>Repetições</span>
-                <div className={styles.targetActions}>
-                  <button
-                    className={styles.targetButton}
-                    onClick={() => adjustExerciseTarget(currentExercise, 'reps', -1)}
-                    aria-label="Diminuir repetições"
-                  >
-                    −
-                  </button>
-                  <input
-                    className={styles.targetInput}
-                    type="number"
-                    min="1"
-                    value={currentTargetInput.reps}
-                    onChange={(event) =>
-                      setTargetInputByExerciseId((currentState) => ({
-                        ...currentState,
-                        [currentExercise.id]: { ...currentTargetInput, reps: event.target.value },
-                      }))
-                    }
-                    onBlur={(event) => saveExerciseTarget(currentExercise, 'reps', event.target.value)}
-                    aria-label="Quantidade de repetições"
-                  />
-                  <button
-                    className={styles.targetButton}
-                    onClick={() => adjustExerciseTarget(currentExercise, 'reps', 1)}
-                    aria-label="Aumentar repetições"
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {currentExercise.type === 'cardio' && (
-            <div className={styles.setsSection}>
-              <div className={styles.sectionHeading}>
-                <h4>Duração</h4>
-                <p className={styles.supportingText}>{currentExercise.duration}</p>
-              </div>
-            </div>
-          )}
-
-          <div className={styles.weightPanel}>
-            <div className={styles.sectionHeading}>
-              <h4>{currentExercise.type === 'strength' ? 'Carga - kg' : 'Intensidade'}</h4>
-            </div>
-
-            <div className={styles.weightForm}>
-              <label className={styles.weightField} htmlFor={`weight-${currentExercise.id}`}>
-                <input
-                  id={`weight-${currentExercise.id}`}
-                  className={styles.weightInput}
-                  type={currentExercise.type === 'strength' ? 'number' : 'text'}
-                  min={currentExercise.type === 'strength' ? '0' : undefined}
-                  step={currentExercise.type === 'strength' ? '0.5' : undefined}
-                  value={currentWeightInput}
-                  onChange={(event) => {
-                    const value = event.target.value
-
-                    setWeightInputByExerciseId((currentState) => ({
-                      ...currentState,
-                      [currentExercise.id]: value,
-                    }))
-
-                    if (weightFeedback) setWeightFeedback('')
-                  }}
-                  placeholder={currentExercise.type === 'strength' ? 'Ex.: 40' : 'Ex.: alta, média, 7 km/h'}
-                />
-              </label>
-
-              <button className={styles.primaryButton} onClick={() => saveWeight(currentExercise)}>
-                <SaveIcon /> Salvar
-              </button>
-            </div>
-
-            {currentExercise.type === 'strength' && (
-              <div className={styles.weightPresets} aria-label="Adicionar carga">
-                {[1, 2, 5, 10].map((amount) => (
-                  <button key={amount} className={styles.ghostButton} onClick={() => addWeight(amount)}>
-                    +{amount} kg
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {!!weightFeedback && <p className={styles.weightFeedback}>{weightFeedback}</p>}
-          </div>
-
-          <div className={styles.notesPanel}>
-            <label className={styles.sectionHeading} htmlFor={`notes-${currentExercise.id}`}>
-              <h4>Observações</h4>
-            </label>
-            <textarea
-              id={`notes-${currentExercise.id}`}
-              className={styles.notesInput}
-              value={currentNotesInput}
-              onChange={(event) =>
-                setNotesInputByExerciseId((currentState) => ({
-                  ...currentState,
-                  [currentExercise.id]: event.target.value,
-                }))
-              }
-              placeholder="Ex.: aumentar a carga na próxima sessão"
-              rows={currentExercise.notes?.trim() ? 2 : 1}
+        <ul className={styles.exerciseRailList}>
+          {currentExercises.map((exercise, index) => (
+            <ExerciseRail
+              key={exercise.id}
+              exercise={exercise}
+              index={index}
+              isActive={index === resolvedExerciseIndex}
+              completedSetsByExerciseId={completedSetsByExerciseId}
+              isExerciseCompleted={isExerciseCompleted}
+              setCurrentExerciseIndex={setCurrentExerciseIndex}
             />
-            <button className={styles.secondaryButton} onClick={saveNotes} disabled={isNotesSaveDisabled}>
-              <SaveIcon /> Salvar observação
+          ))}
+        </ul>
+      </section>
+
+      <section className={styles.contentCard}>
+        <div className={styles.exerciseHeader}>
+          <HeaderPage eyebrow={`Exercício ${resolvedExerciseIndex + 1}`} text={currentExercise.name} />
+          <span className={styles.exerciseStatus}>{isCurrentExerciseDone ? 'Concluído' : 'Em andamento'}</span>
+        </div>
+
+        {/* Review */}
+
+        {currentExercise.type === 'strength' && (
+          <div className={styles.exerciseMetaCard}>
+            <div className={styles.targetControl}>
+              <span className={styles.text}>Séries</span>
+              <div className={styles.targetActions}>
+                <button
+                  className={styles.targetButton}
+                  onClick={() => adjustExerciseTarget(currentExercise, 'sets', -1)}
+                  aria-label="Diminuir séries"
+                >
+                  −
+                </button>
+                <input
+                  className={styles.targetInput}
+                  type="number"
+                  min="1"
+                  value={currentTargetInput.sets}
+                  onChange={(event) =>
+                    setTargetInputByExerciseId((currentState) => ({
+                      ...currentState,
+                      [currentExercise.id]: { ...currentTargetInput, sets: event.target.value },
+                    }))
+                  }
+                  onBlur={(event) => saveExerciseTarget(currentExercise, 'sets', event.target.value)}
+                  aria-label="Quantidade de séries"
+                />
+                <button
+                  className={styles.targetButton}
+                  onClick={() => adjustExerciseTarget(currentExercise, 'sets', 1)}
+                  aria-label="Aumentar séries"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            <div className={styles.targetControl}>
+              <span className={styles.targetLabel}>Repetições</span>
+              <div className={styles.targetActions}>
+                <button
+                  className={styles.targetButton}
+                  onClick={() => adjustExerciseTarget(currentExercise, 'reps', -1)}
+                  aria-label="Diminuir repetições"
+                >
+                  −
+                </button>
+                <input
+                  className={styles.targetInput}
+                  type="number"
+                  min="1"
+                  value={currentTargetInput.reps}
+                  onChange={(event) =>
+                    setTargetInputByExerciseId((currentState) => ({
+                      ...currentState,
+                      [currentExercise.id]: { ...currentTargetInput, reps: event.target.value },
+                    }))
+                  }
+                  onBlur={(event) => saveExerciseTarget(currentExercise, 'reps', event.target.value)}
+                  aria-label="Quantidade de repetições"
+                />
+                <button
+                  className={styles.targetButton}
+                  onClick={() => adjustExerciseTarget(currentExercise, 'reps', 1)}
+                  aria-label="Aumentar repetições"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {currentExercise.type === 'cardio' && (
+          <div className={styles.setsSection}>
+            <div className={styles.sectionHeading}>
+              <h4>Duração</h4>
+              <p className={styles.text}>{currentExercise.duration}</p>
+            </div>
+          </div>
+        )}
+
+        <div className={styles.weightPanel}>
+          <div className={styles.sectionHeading}>
+            <h4>{currentExercise.type === 'strength' ? 'Carga - kg' : 'Intensidade'}</h4>
+          </div>
+
+          <div className={styles.weightForm}>
+            <label className={styles.weightField} htmlFor={`weight-${currentExercise.id}`}>
+              <input
+                id={`weight-${currentExercise.id}`}
+                className={styles.weightInput}
+                type={currentExercise.type === 'strength' ? 'number' : 'text'}
+                min={currentExercise.type === 'strength' ? '0' : undefined}
+                step={currentExercise.type === 'strength' ? '0.5' : undefined}
+                value={currentWeightInput}
+                onChange={(event) => {
+                  const value = event.target.value
+
+                  setWeightInputByExerciseId((currentState) => ({
+                    ...currentState,
+                    [currentExercise.id]: value,
+                  }))
+
+                  if (weightFeedback) setWeightFeedback('')
+                }}
+                placeholder={currentExercise.type === 'strength' ? 'Ex.: 40' : 'Ex.: alta, média, 7 km/h'}
+              />
+            </label>
+
+            <button className={styles.primaryButton} onClick={() => saveWeight(currentExercise)}>
+              <SaveIcon /> Salvar
             </button>
           </div>
 
           {currentExercise.type === 'strength' && (
-            <div className={styles.setsSection}>
-              <div className={styles.sectionHeading}>
-                <h4>Séries</h4>
-                <p className={styles.supportingText}>
-                  {completedSetsForCurrentExercise} de {currentExercise.sets} concluídas neste exercício.
-                </p>
-              </div>
-
-              <div className={styles.setsGrid}>
-                {currentExerciseCompletedSets.map((isDone, index) => (
-                  <button
-                    key={`${currentExercise.id}-${index}`}
-                    className={`${styles.setButton} ${isDone ? styles.setButtonDone : ''}`.trim()}
-                    onClick={() => toggleSet(currentExercise.id, index)}
-                    aria-pressed={isDone}
-                  >
-                    <span className={styles.setLabel}>Série {index + 1}</span>
-                    <strong>{isDone ? 'Feita' : `${currentExercise.reps} reps`}</strong>
-                  </button>
-                ))}
-              </div>
+            <div className={styles.weightPresets} aria-label="Adicionar carga">
+              {[1, 2, 5, 10].map((amount) => (
+                <button key={amount} className={styles.secondaryButton} onClick={() => addWeight(amount)}>
+                  +{amount} kg
+                </button>
+              ))}
             </div>
           )}
 
-          {currentExercise.type === 'cardio' && (
-            <div className={styles.setsSection}>
-              <button
-                className={`${styles.setButton} ${isCurrentExerciseDone ? styles.setButtonDone : ''}`.trim()}
-                onClick={() => toggleSet(currentExercise.id, 0)}
-                aria-pressed={isCurrentExerciseDone}
-              >
-                <span className={styles.setLabel}>Cardio</span>
-                <strong>{isCurrentExerciseDone ? 'Concluído' : 'Marcar como concluído'}</strong>
-              </button>
+          {!!weightFeedback && <p className={styles.weightFeedback}>{weightFeedback}</p>}
+        </div>
+
+        <div className={styles.notesPanel}>
+          <label className={styles.sectionHeading} htmlFor={`notes-${currentExercise.id}`}>
+            <h4>Observações</h4>
+          </label>
+          <textarea
+            id={`notes-${currentExercise.id}`}
+            className={styles.notesInput}
+            value={currentNotesInput}
+            onChange={(event) =>
+              setNotesInputByExerciseId((currentState) => ({
+                ...currentState,
+                [currentExercise.id]: event.target.value,
+              }))
+            }
+            placeholder="Ex.: aumentar a carga na próxima sessão"
+            rows={currentExercise.notes?.trim() ? 2 : 1}
+          />
+          <button className={styles.secondaryButton} onClick={saveNotes} disabled={isNotesSaveDisabled}>
+            <SaveIcon /> Salvar observação
+          </button>
+        </div>
+
+        {currentExercise.type === 'strength' && (
+          <div className={styles.setsSection}>
+            <div className={styles.sectionHeading}>
+              <h4>Séries</h4>
+              <p className={styles.text}>
+                {completedSetsForCurrentExercise} de {currentExercise.sets} concluídas neste exercício.
+              </p>
             </div>
-          )}
 
-          <div className={styles.exerciseFooter}>
-            <button
-              className={styles.secondaryButton}
-              onClick={() => setCurrentExerciseIndex((index) => Math.max(index - 1, 0))}
-              disabled={resolvedExerciseIndex === 0}
-            >
-              <SkipPreviousIcon /> Anterior
-            </button>
-
-            {resolvedExerciseIndex === currentExercises.length - 1 ? (
-              <button className={styles.primaryButton} onClick={() => navigate({ to: '/' })}>
-                {progress === 100 ? 'Encerrar sessão' : 'Voltar para o início'}
-              </button>
-            ) : (
-              <button
-                className={styles.primaryButton}
-                onClick={() => setCurrentExerciseIndex((index) => Math.min(index + 1, currentExercises.length - 1))}
-              >
-                Próximo <SkipNextIcon />
-              </button>
-            )}
+            <div className={styles.setsGrid}>
+              {currentExerciseCompletedSets.map((isDone, index) => (
+                <button
+                  key={`${currentExercise.id}-${index}`}
+                  className={`${styles.setButton} ${isDone ? styles.done : ''}`.trim()}
+                  onClick={() => toggleSet(currentExercise.id, index)}
+                  aria-pressed={isDone}
+                >
+                  <span className={styles.text}>Série {index + 1}</span>
+                  <strong>{isDone ? 'Feita' : `${currentExercise.reps} reps`}</strong>
+                </button>
+              ))}
+            </div>
           </div>
-        </section>
+        )}
+
+        {currentExercise.type === 'cardio' && (
+          <div className={styles.setsSection}>
+            <button
+              className={`${styles.setButton} ${isCurrentExerciseDone ? styles.done : ''}`.trim()}
+              onClick={() => toggleSet(currentExercise.id, 0)}
+              aria-pressed={isCurrentExerciseDone}
+            >
+              <span className={styles.text}>Cardio</span>
+              <strong>{isCurrentExerciseDone ? 'Concluído' : 'Marcar como concluído'}</strong>
+            </button>
+          </div>
+        )}
+
+        <div className={styles.buttonsContainer}>
+          <button
+            className={styles.secondaryButton}
+            onClick={() => setCurrentExerciseIndex((index) => Math.max(index - 1, 0))}
+            disabled={resolvedExerciseIndex === 0}
+          >
+            <SkipPreviousIcon /> Anterior
+          </button>
+
+          {resolvedExerciseIndex === currentExercisesTotal - 1 ? (
+            <button className={styles.primaryButton} onClick={() => navigate({ to: '/' })}>
+              {progress === 100 ? 'Encerrar sessão' : 'Voltar para o início'}
+            </button>
+          ) : (
+            <button
+              className={styles.primaryButton}
+              onClick={() => setCurrentExerciseIndex((index) => Math.min(index + 1, currentExercisesTotal - 1))}
+            >
+              Próximo <SkipNextIcon />
+            </button>
+          )}
+        </div>
       </section>
     </main>
   )
