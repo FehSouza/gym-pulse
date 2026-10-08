@@ -1,0 +1,25 @@
+.contentCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-control);
+  background: var(--gradient-surface-card);
+  padding: 16px;
+}
+
+.exerciseHeader {
+  display: flex;
+  gap: 16px;
+}
+
+.exerciseStatus {
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface-muted);
+  padding: 4px 12px;
+  height: fit-content;
+  color: var(--color-text-primary);
+  font-weight: 700;
+  font-size: 12px;
+  white-space: nowrap;
+}

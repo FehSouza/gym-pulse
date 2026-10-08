@@ -1,0 +1,58 @@
+.exerciseMetaCard {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.text {
+  color: var(--color-text-secondary);
+}
+
+.targetControl {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+.targetActions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.targetButton {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface-muted);
+  width: var(--control-height);
+  min-width: var(--control-height);
+  height: var(--control-height);
+  color: var(--color-text-primary);
+  font-weight: 700;
+  font-size: 18px;
+
+  &:hover {
+    border-color: var(--color-border-primary-hover);
+  }
+}
+
+.targetInput {
+  outline: none;
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface-primary);
+  padding: 4px 12px;
+  width: 100%;
+  min-width: 0;
+  height: var(--control-height);
+  color: var(--color-text-primary);
+  text-align: center;
+
+  &:focus {
+    border-color: var(--color-accent-primary-hover);
+  }
+}

@@ -7,26 +7,17 @@ interface ExerciseRailProps {
   index: number
   isActive: boolean
   completedSetsByExerciseId: Record<string, boolean[]>
-  isExerciseCompleted: (exercise: Exercise) => boolean
-  setCurrentExerciseIndex: (index: number) => void
+  onSelect: (index: number) => void
 }
 
-export const ExerciseRail = ({
-  exercise,
-  index,
-  isActive,
-  completedSetsByExerciseId,
-  isExerciseCompleted,
-  setCurrentExerciseIndex,
-}: ExerciseRailProps) => {
+export const ExerciseRail = ({ exercise, index, isActive, completedSetsByExerciseId, onSelect }: ExerciseRailProps) => {
   const id = exercise.id
   const name = exercise.name
   const isCardio = exercise.type === 'cardio'
 
   const completedSets = getCompletedSetsCount(completedSetsByExerciseId[id])
   const targetSets = getExerciseSetTarget(exercise)
-  const isCompleted = isExerciseCompleted(exercise)
-
+  const isCompleted = completedSets >= targetSets
   const textCardio = isCompleted ? 'Concluído' : 'Pendente'
   const textStrength = `${completedSets}/${targetSets} séries concluídas`
 
@@ -35,7 +26,7 @@ export const ExerciseRail = ({
       <button
         type="button"
         className={`${styles.container} ${isActive ? styles.active : ''}`.trim()}
-        onClick={() => setCurrentExerciseIndex(index)}
+        onClick={() => onSelect(index)}
         aria-current={isActive ? 'step' : undefined}
       >
         <span className={styles.index}>{index + 1}</span>

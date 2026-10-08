@@ -1,0 +1,48 @@
+.setsSection {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sectionHeading {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.setsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.setButton {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  transition-duration: var(--transition-duration);
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface-primary);
+  padding: 8px;
+  width: 100%;
+  min-height: var(--control-height);
+  font-weight: 700;
+  text-align: center;
+
+  &:hover {
+    border-color: var(--color-border-primary-hover);
+  }
+
+  &.done,
+  &.done:hover {
+    border-color: var(--color-accent-border);
+    background-color: var(--color-accent-soft);
+  }
+}
+
+.text {
+  color: var(--color-text-secondary);
+}
