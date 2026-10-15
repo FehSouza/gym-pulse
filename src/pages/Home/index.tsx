@@ -1,11 +1,13 @@
 import AddIcon from '@mui/icons-material/Add'
 import { Link } from '@tanstack/react-router'
-import { TextCtaCard, TrainingCard } from '../../components'
+import { useState } from 'react'
+import { ImportExportTraining, ModalDelete, TextCtaCard, TrainingCard } from '../../components'
 import { useTraining } from '../../states'
 import styles from './styles.module.scss'
 
 export const Home = () => {
-  const training = useTraining((state) => state.training)
+  const { training, removeAllTraining } = useTraining()
+  const [showModalDelete, setShowModalDelete] = useState(false)
 
   return (
     <main className={styles.container}>
@@ -35,8 +37,23 @@ export const Home = () => {
           <Link to="/treino" className={styles.link}>
             <AddIcon /> Cadastrar um novo treino
           </Link>
+
+          <button className={styles.secondaryButton} onClick={() => setShowModalDelete(true)}>
+            Excluir todos os treinos
+          </button>
+
+          {!!showModalDelete && (
+            <ModalDelete
+              message="Tem certeza que deseja excluir todos os treinos?"
+              remove={removeAllTraining}
+              showModal={showModalDelete}
+              setShowModal={setShowModalDelete}
+            />
+          )}
         </>
       )}
+
+      <ImportExportTraining />
     </main>
   )
 }

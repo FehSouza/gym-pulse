@@ -52,6 +52,7 @@ interface TrainingState {
   addTraining: (newTraining: TrainingDraft) => void
   editTraining: (id: string, updatedTraining: Partial<Training>) => void
   removeTraining: (id: string) => void
+  removeAllTraining: () => void
   addExercise: (trainingId: string, newExercise: Exercise) => void
   editExercise: (trainingId: string, exerciseId: string, updatedExercise: Exercise) => void
   removeExercise: (trainingId: string, exerciseId: string) => void
@@ -59,6 +60,7 @@ interface TrainingState {
   toggleExerciseSet: (trainingId: string, exerciseId: string, setIndex: number) => void
   resetTrainingSession: (trainingId: string) => void
   syncTrainingSession: (trainingId: string) => void
+  importTraining: (importedTraining: Training[]) => void
 }
 
 const normalizeTrainingSession = (
@@ -154,6 +156,8 @@ export const useTraining = create<TrainingState>((set, get) => {
 
       persistTraining(updatedTraining)
     },
+
+    removeAllTraining: () => persistTraining([]),
 
     addExercise: (trainingId, newExercise) => {
       const updatedTraining = get().training.map((training) =>
@@ -279,6 +283,11 @@ export const useTraining = create<TrainingState>((set, get) => {
           : training
       )
 
+      persistTraining(updatedTraining)
+    },
+
+    importTraining: (importedTraining: Training[]) => {
+      const updatedTraining = [...get().training, ...importedTraining]
       persistTraining(updatedTraining)
     },
   }

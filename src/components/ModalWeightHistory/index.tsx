@@ -42,8 +42,10 @@ export const ModalWeightHistory = ({ history, type, showModal, setShowModal }: M
 
   const isStrength = type === 'strength'
 
+  const handleClose = () => setShowModal(false)
+
   return (
-    <Modal isOpen={showModal} onClose={() => setShowModal(false)}>
+    <Modal isOpen={showModal} onClose={handleClose}>
       <HeaderPage
         eyebrow="Progressão"
         title={`Histórico de ${isStrength ? 'cargas' : 'intensidades'}`}
@@ -56,7 +58,7 @@ export const ModalWeightHistory = ({ history, type, showModal, setShowModal }: M
         ))}
       </ul>
 
-      <button className={styles.buttonModal} onClick={() => setShowModal(false)}>
+      <button className={styles.buttonModal} onClick={handleClose}>
         Fechar
       </button>
     </Modal>
