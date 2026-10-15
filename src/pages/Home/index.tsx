@@ -1,4 +1,5 @@
 import AddIcon from '@mui/icons-material/Add'
+import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { ImportExportTraining, ModalDelete, TextCtaCard, TrainingCard } from '../../components'
@@ -39,17 +40,15 @@ export const Home = () => {
           </Link>
 
           <button className={styles.secondaryButton} onClick={() => setShowModalDelete(true)}>
-            Excluir todos os treinos
+            <DeleteForeverIcon /> Excluir todos os treinos
           </button>
 
-          {!!showModalDelete && (
-            <ModalDelete
-              message="Tem certeza que deseja excluir todos os treinos?"
-              remove={removeAllTraining}
-              showModal={showModalDelete}
-              setShowModal={setShowModalDelete}
-            />
-          )}
+          <ModalDelete
+            message="Tem certeza que deseja excluir todos os treinos?"
+            remove={removeAllTraining}
+            showModal={showModalDelete}
+            setShowModal={setShowModalDelete}
+          />
         </>
       )}
 
