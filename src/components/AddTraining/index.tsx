@@ -4,6 +4,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTraining } from '../../states'
 import { Input } from '../../ui'
+import { temporaryMessage } from '../../utils'
 import styles from './styles.module.scss'
 
 interface AddTrainingProps {
@@ -27,20 +28,15 @@ export const AddTraining = ({ id, trainingName, setTrainingName }: AddTrainingPr
 
     if (isSaveDisabled) return
 
-    if (!normalizedTrainingName) {
-      setWarning('O nome do treino é obrigatório.')
-      return setTimeout(() => setWarning(''), 4000)
-    }
+    if (!normalizedTrainingName)
+      return temporaryMessage({ message: 'O nome do treino é obrigatório.', setStatus: setWarning })
 
     const hasTraining = training.some((t) => {
       if (t.id === trainingIdToPersist) return false
       return t.name.trim().toLowerCase() === normalizedTrainingName.toLowerCase()
     })
 
-    if (hasTraining) {
-      setWarning('Já existe um treino com esse nome.')
-      return setTimeout(() => setWarning(''), 4000)
-    }
+    if (hasTraining) return temporaryMessage({ message: 'Já existe um treino com esse nome.', setStatus: setWarning })
 
     if (!trainingIdToPersist) {
       const newTrainingId = crypto.randomUUID()

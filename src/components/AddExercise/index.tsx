@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { HeaderPage, Modal } from '..'
 import { useTraining, type Exercise } from '../../states'
 import { Input, Textarea } from '../../ui'
+import { temporaryMessage } from '../../utils'
 import styles from './styles.module.scss'
 
 interface AddExerciseProps {
@@ -34,25 +35,25 @@ export const AddExercise = ({ showModal, setShowModal, idTraining, exerciseEdit 
   const isStrength = exerciseType === 'strength'
   const isCardio = exerciseType === 'cardio'
 
-  const warningText = (message: string) => {
-    setWarning(message)
-    return setTimeout(() => setWarning(''), 4000)
-  }
-
   const submitExercise = () => {
-    if (!normalizedName) return warningText('O nome do exercício é obrigatório.')
-    if (isStrength && !normalizedSets) return warningText('O número de séries é obrigatório.')
-    if (isStrength && !normalizedReps) return warningText('O número de repetições é obrigatório.')
+    if (!normalizedName)
+      return temporaryMessage({ message: 'O nome do exercício é obrigatório.', setStatus: setWarning })
+    if (isStrength && !normalizedSets)
+      return temporaryMessage({ message: 'O número de séries é obrigatório.', setStatus: setWarning })
+    if (isStrength && !normalizedReps)
+      return temporaryMessage({ message: 'O número de repetições é obrigatório.', setStatus: setWarning })
     if (isStrength && !!normalizedWeight && Number(normalizedWeight) <= 0)
-      return warningText('O peso deve ser maior que zero.')
-    if (isCardio && !normalizedDuration) return warningText('O tempo de duração é obrigatório.')
+      return temporaryMessage({ message: 'O peso deve ser maior que zero.', setStatus: setWarning })
+    if (isCardio && !normalizedDuration)
+      return temporaryMessage({ message: 'O tempo de duração é obrigatório.', setStatus: setWarning })
 
     const currentTraining = training.find((t) => t.id === idTraining)
 
     const hasExercise = currentTraining?.exercises?.some(
       (e) => e.name.trim().toLowerCase() === normalizedName.toLowerCase() && e.id !== exerciseEdit?.id
     )
-    if (hasExercise) return warningText('Já existe um exercício com esse nome.')
+    if (hasExercise)
+      return temporaryMessage({ message: 'Já existe um exercício com esse nome.', setStatus: setWarning })
 
     const currentWeightHistory = exerciseEdit?.weight ?? []
     const currentWeightValue = currentWeightHistory[0]?.value
