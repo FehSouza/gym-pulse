@@ -8,9 +8,10 @@ interface NotesProps {
   onChange: (value: string) => void
   onSave: () => void
   isSaveDisabled: boolean
+  feedback: string
 }
 
-export const Notes = ({ exercise, value, onChange, onSave, isSaveDisabled }: NotesProps) => (
+export const Notes = ({ exercise, value, onChange, onSave, isSaveDisabled, feedback }: NotesProps) => (
   <div className={styles.notesPanel}>
     <label className={styles.sectionHeading} htmlFor={`notes-${exercise.id}`}>
       <h4>Observações</h4>
@@ -26,5 +27,7 @@ export const Notes = ({ exercise, value, onChange, onSave, isSaveDisabled }: Not
     <button className={styles.secondaryButton} onClick={onSave} disabled={isSaveDisabled}>
       <SaveIcon /> Salvar observação
     </button>
+
+    {!!feedback && <p className={styles.feedback}>{feedback}</p>}
   </div>
 )

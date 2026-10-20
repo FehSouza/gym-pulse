@@ -48,6 +48,7 @@ export const ExerciseDetails = ({
   const [durationInputByExerciseId, setDurationInputByExerciseId] = useState<Record<string, string>>({})
   const [weightFeedback, setWeightFeedback] = useState('')
   const [durationFeedback, setDurationFeedback] = useState('')
+  const [notesFeedback, setNotesFeedback] = useState('')
 
   const currentWeightInput =
     weightInputByExerciseId[exercise.id] ??
@@ -149,6 +150,7 @@ export const ExerciseDetails = ({
     const notes = currentNotesInput.trim()
     if (isDisabled) return
     editExercise(trainingId, exercise.id, { ...exercise, notes: notes || undefined })
+    temporaryMessage({ message: 'Observação salva no exercício.', setStatus: setNotesFeedback })
   }
 
   return (
@@ -197,6 +199,7 @@ export const ExerciseDetails = ({
         onChange={(value) => setNotesInputByExerciseId((currentState) => ({ ...currentState, [exercise.id]: value }))}
         onSave={() => saveNotes(isNotesSaveDisabled)}
         isSaveDisabled={isNotesSaveDisabled}
+        feedback={notesFeedback}
       />
 
       <Sets
