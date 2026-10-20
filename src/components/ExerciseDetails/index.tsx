@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { useTraining, type Exercise } from '../../states'
 import { getCompletedSetsCount, temporaryMessage } from '../../utils'
+import type { ExerciseReference as ExerciseReferenceData } from '../../utils/exerciseReference'
 import { HeaderPage } from '../HeaderPage'
 import { Duration } from './Duration'
+import { ExerciseReference } from './ExerciseReference'
 import { Navigation } from './Navigation'
 import { Notes } from './Notes'
 import { Sets } from './Sets'
@@ -13,6 +15,7 @@ import { Weight } from './Weight'
 interface ExerciseDetailsProps {
   trainingId: string
   exercise: Exercise
+  reference?: ExerciseReferenceData
   exerciseIndex: number
   completedSets: boolean[]
   isCompleted: boolean
@@ -28,6 +31,7 @@ interface ExerciseDetailsProps {
 export const ExerciseDetails = ({
   trainingId,
   exercise,
+  reference,
   exerciseIndex,
   completedSets,
   isCompleted,
@@ -205,6 +209,8 @@ export const ExerciseDetails = ({
         isSaveDisabled={isNotesSaveDisabled}
         feedback={notesFeedback}
       />
+
+      {reference && <ExerciseReference reference={reference} />}
 
       <Sets
         exercise={exercise}

@@ -31,6 +31,7 @@ export interface Exercise {
     date?: string
   }[]
   notes?: string
+  updatedAt?: string
 }
 
 export interface TrainingSession {
@@ -164,7 +165,7 @@ export const useTraining = create<TrainingState>((set, get) => {
         training.id === trainingId
           ? normalizeTraining({
               ...training,
-              exercises: [...training.exercises, newExercise],
+              exercises: [...training.exercises, { ...newExercise, updatedAt: new Date().toISOString() }],
             })
           : training
       )
@@ -178,7 +179,7 @@ export const useTraining = create<TrainingState>((set, get) => {
           ? normalizeTraining({
               ...training,
               exercises: training.exercises.map((exercise) =>
-                exercise.id === exerciseId ? updatedExercise : exercise
+                exercise.id === exerciseId ? { ...updatedExercise, updatedAt: new Date().toISOString() } : exercise
               ),
             })
           : training

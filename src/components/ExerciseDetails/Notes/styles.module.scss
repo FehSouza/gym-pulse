@@ -3,6 +3,9 @@
   flex-direction: column;
   gap: 8px;
   border-left: 3px solid var(--color-accent-primary);
+  border-radius: var(--radius-control);
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
   background-color: var(--color-surface-primary);
   padding: 12px;
 }

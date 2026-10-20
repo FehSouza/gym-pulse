@@ -4,7 +4,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { ExerciseDetails, ExerciseRail, HeaderPage, ProgressCard, TextCtaCard } from '../../components'
 import { useTraining } from '../../states'
-import { getCompletedSetsCount, getExerciseSetTarget } from '../../utils'
+import { getCompletedSetsCount, getExerciseReference, getExerciseSetTarget } from '../../utils'
 import styles from './styles.module.scss'
 
 interface TrainingPlayProps {
@@ -69,6 +69,7 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
     )
 
   const currentExercise = currentExercises[resolvedExerciseIndex]
+  const exerciseReference = getExerciseReference(currentExercise, training, currentTraining.id)
   const currentExerciseCompletedSets = completedSetsByExerciseId[currentExercise.id] ?? []
   const isCurrentExerciseDone =
     getCompletedSetsCount(currentExerciseCompletedSets) >= getExerciseSetTarget(currentExercise)
@@ -117,6 +118,7 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
       <ExerciseDetails
         trainingId={id}
         exercise={currentExercise}
+        reference={exerciseReference}
         exerciseIndex={resolvedExerciseIndex}
         completedSets={currentExerciseCompletedSets}
         isCompleted={isCurrentExerciseDone}
