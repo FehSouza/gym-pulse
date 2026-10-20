@@ -74,6 +74,7 @@ export const ExerciseDetails = ({
 
     if (!nextDuration)
       return temporaryMessage({ message: 'Informe uma duração válida para salvar.', setStatus: setDurationFeedback })
+
     if (nextDuration === exercise.duration)
       return temporaryMessage({ message: 'A duração já está atualizada.', setStatus: setDurationFeedback })
 
@@ -115,6 +116,9 @@ export const ExerciseDetails = ({
       : undefined
 
     if (exercise.type === 'strength' && nextWeightInput && Number.isNaN(nextWeightValue))
+      return temporaryMessage({ message: 'Informe uma carga válida para salvar.', setStatus: setWeightFeedback })
+
+    if (!nextWeightInput)
       return temporaryMessage({ message: 'Informe uma carga válida para salvar.', setStatus: setWeightFeedback })
 
     if (nextWeightValue === currentWeightValue)
