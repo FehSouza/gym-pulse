@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTraining, type Exercise } from '../../states'
-import { getCompletedSetsCount } from '../../utils'
+import { getCompletedSetsCount, temporaryMessage } from '../../utils'
 import { HeaderPage } from '../HeaderPage'
 import { Duration } from './Duration'
 import { Navigation } from './Navigation'
@@ -45,23 +45,9 @@ export const ExerciseDetails = ({
   const [targetInputByExerciseId, setTargetInputByExerciseId] = useState<
     Record<string, { sets: string; reps: string }>
   >({})
-  const [weightFeedback, setWeightFeedback] = useState('')
   const [durationInputByExerciseId, setDurationInputByExerciseId] = useState<Record<string, string>>({})
+  const [weightFeedback, setWeightFeedback] = useState('')
   const [durationFeedback, setDurationFeedback] = useState('')
-
-  useEffect(() => {
-    if (!weightFeedback) return
-
-    const timeoutId = window.setTimeout(() => setWeightFeedback(''), 4000)
-    return () => window.clearTimeout(timeoutId)
-  }, [weightFeedback])
-
-  useEffect(() => {
-    if (!durationFeedback) return
-
-    const timeoutId = window.setTimeout(() => setDurationFeedback(''), 4000)
-    return () => window.clearTimeout(timeoutId)
-  }, [durationFeedback])
 
   const currentWeightInput =
     weightInputByExerciseId[exercise.id] ??
@@ -76,23 +62,23 @@ export const ExerciseDetails = ({
 
   const updateWeightInput = (value: string) => {
     setWeightInputByExerciseId((currentState) => ({ ...currentState, [exercise.id]: value }))
-    if (weightFeedback) setWeightFeedback('')
   }
 
   const updateDurationInput = (value: string) => {
     setDurationInputByExerciseId((currentState) => ({ ...currentState, [exercise.id]: value }))
-    if (durationFeedback) setDurationFeedback('')
   }
 
   const saveDuration = () => {
     const nextDuration = currentDurationInput.trim()
 
-    if (!nextDuration) return setDurationFeedback('Informe uma duração válida para salvar.')
-    if (nextDuration === exercise.duration) return setDurationFeedback('A duração já está atualizada.')
+    if (!nextDuration)
+      return temporaryMessage({ message: 'Informe uma duração válida para salvar.', setStatus: setDurationFeedback })
+    if (nextDuration === exercise.duration)
+      return temporaryMessage({ message: 'A duração já está atualizada.', setStatus: setDurationFeedback })
 
     editExercise(trainingId, exercise.id, { ...exercise, duration: nextDuration })
     setDurationInputByExerciseId((currentState) => ({ ...currentState, [exercise.id]: nextDuration }))
-    setDurationFeedback('Duração salva no exercício.')
+    temporaryMessage({ message: 'Duração salva no exercício.', setStatus: setDurationFeedback })
   }
 
   const saveTarget = (field: 'sets' | 'reps', value: string) => {
@@ -128,9 +114,10 @@ export const ExerciseDetails = ({
       : undefined
 
     if (exercise.type === 'strength' && nextWeightInput && Number.isNaN(nextWeightValue))
-      return setWeightFeedback('Informe uma carga válida para salvar.')
+      return temporaryMessage({ message: 'Informe uma carga válida para salvar.', setStatus: setWeightFeedback })
 
-    if (nextWeightValue === currentWeightValue) return setWeightFeedback('A carga já está atualizada.')
+    if (nextWeightValue === currentWeightValue)
+      return temporaryMessage({ message: 'A carga já está atualizada.', setStatus: setWeightFeedback })
 
     const weight =
       nextWeightValue === undefined
@@ -142,7 +129,10 @@ export const ExerciseDetails = ({
       ...currentState,
       [exercise.id]: nextWeightValue === undefined ? '' : String(nextWeightValue),
     }))
-    setWeightFeedback(`${exercise.type === 'strength' ? 'Carga' : 'Intensidade'} salva no exercício.`)
+    temporaryMessage({
+      message: `${exercise.type === 'strength' ? 'Carga' : 'Intensidade'} salva no exercício.`,
+      setStatus: setWeightFeedback,
+    })
   }
 
   const addWeight = (amount: number) => {
@@ -152,7 +142,7 @@ export const ExerciseDetails = ({
 
     editExercise(trainingId, exercise.id, { ...exercise, weight })
     setWeightInputByExerciseId((currentState) => ({ ...currentState, [exercise.id]: String(nextWeightValue) }))
-    setWeightFeedback('Carga salva no exercício.')
+    temporaryMessage({ message: 'Carga salva no exercício.', setStatus: setWeightFeedback })
   }
 
   const saveNotes = (isDisabled: boolean) => {
