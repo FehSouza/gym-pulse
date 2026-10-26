@@ -233,6 +233,20 @@ export const useTraining = create<TrainingState>((set, get) => {
 
         const exerciseSets = training.session.completedSetsByExerciseId[exerciseId]
 
+        if (setIndex === -1) {
+          const allDone = exerciseSets?.every((value) => value)
+          return {
+            ...training,
+            session: {
+              ...training.session,
+              completedSetsByExerciseId: {
+                ...training.session.completedSetsByExerciseId,
+                [exerciseId]: exerciseSets.map(() => !allDone),
+              },
+            },
+          }
+        }
+
         if (!exerciseSets?.[setIndex] && exerciseSets?.[setIndex] !== false) return training
 
         return {
