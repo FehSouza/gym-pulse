@@ -67,7 +67,11 @@ export const ModalImport = ({ showModal, setShowModal, setWarning }: ModalImport
 
   if (!showModal) return null
 
-  const handleClose = () => setShowModal(false)
+  const handleClose = () => {
+    setImportedText('')
+    setImportedWarning('')
+    setShowModal(false)
+  }
 
   const handleImport = () => {
     if (!importedText)
