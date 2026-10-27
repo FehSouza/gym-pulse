@@ -26,6 +26,7 @@ interface ExerciseDetailsProps {
   isFirst: boolean
   isLast: boolean
   progress: number
+  totalExercises: number
 }
 
 export const ExerciseDetails = ({
@@ -42,6 +43,7 @@ export const ExerciseDetails = ({
   isFirst,
   isLast,
   progress,
+  totalExercises,
 }: ExerciseDetailsProps) => {
   const { editExercise } = useTraining()
   const [weightInputByExerciseId, setWeightInputByExerciseId] = useState<Record<string, string>>({})
@@ -164,7 +166,7 @@ export const ExerciseDetails = ({
   return (
     <section className={styles.contentCard}>
       <div className={styles.exerciseHeader}>
-        <HeaderPage eyebrow={exercise.name} text={`Exercício ${exerciseIndex + 1}`} />
+        <HeaderPage eyebrow={exercise.name} text={`Exercício ${exerciseIndex + 1} de ${totalExercises}`} />
         <span className={styles.exerciseStatus}>{isCompleted ? 'Concluído' : 'Em andamento'}</span>
       </div>
 

@@ -129,6 +129,7 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
         isFirst={resolvedExerciseIndex === 0}
         isLast={resolvedExerciseIndex === currentExercisesTotal - 1}
         progress={progress}
+        totalExercises={currentExercisesTotal}
       />
     </main>
   )
