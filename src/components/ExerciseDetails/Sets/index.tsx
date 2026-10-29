@@ -26,7 +26,7 @@ const ButtonSet = ({ exercise, isDone, index, onToggle }: ButtonSetProps) => {
       aria-pressed={isDone}
     >
       <span className={styles.text}>
-        {index !== -1 && `Série ${index + 1} · ${isDone ? 'Feita' : `${exercise.reps} reps`}`}
+        {index !== -1 && `Série ${index + 1} \n ${isDone ? 'Feita' : `${exercise.reps} reps`}`}
         {index === -1 && !isDone && 'Marcar todos como concluídos'}
         {index === -1 && isDone && 'Desmarcar todos'}
       </span>
