@@ -44,21 +44,28 @@ export const Home = () => {
             ))}
           </ul>
 
-          <div className={styles.headerSection}>
-            <Link to="/treino" className={styles.link}>
-              <AddIcon /> Cadastrar novo treino
-            </Link>
+          <Link to="/treino" className={styles.link}>
+            <AddIcon /> Cadastrar novo treino
+          </Link>
 
-            {training.length > 1 && (
-              <button className={styles.secondaryButton} onClick={() => setShowReorder(!showReorder)}>
-                <RestartAltIcon /> {showReorder ? 'Concluir reordenação' : 'Reordenar treinos'}
+          <div className={styles.utilityActions}>
+            <div className={styles.wrapperButtons}>
+              {training.length > 1 && (
+                <button className={styles.secondaryButton} onClick={() => setShowReorder(!showReorder)}>
+                  <RestartAltIcon /> {showReorder ? 'Concluir reordenação' : 'Reordenar treinos'}
+                </button>
+              )}
+
+              <button
+                className={`${styles.secondaryButton} ${styles.dangerButton}`}
+                onClick={() => setShowModalDelete(true)}
+              >
+                <DeleteForeverIcon /> Excluir os treinos
               </button>
-            )}
-          </div>
+            </div>
 
-          <button className={styles.secondaryButton} onClick={() => setShowModalDelete(true)}>
-            <DeleteForeverIcon /> Excluir todos os treinos
-          </button>
+            <ImportExportTraining />
+          </div>
 
           <ModalDelete
             message="Tem certeza que deseja excluir todos os treinos?"
@@ -69,7 +76,7 @@ export const Home = () => {
         </>
       )}
 
-      <ImportExportTraining />
+      {!training?.length && <ImportExportTraining />}
     </main>
   )
 }
