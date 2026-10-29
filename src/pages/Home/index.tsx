@@ -1,5 +1,6 @@
 import AddIcon from '@mui/icons-material/Add'
 import DeleteForeverIcon from '@mui/icons-material/DeleteForever'
+import RestartAltIcon from '@mui/icons-material/RestartAlt'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import { ImportExportTraining, ModalDelete, TextCtaCard, TrainingCard } from '../../components'
@@ -7,8 +8,9 @@ import { useTraining } from '../../states'
 import styles from './styles.module.scss'
 
 export const Home = () => {
-  const { training, removeAllTraining } = useTraining()
+  const { training, removeAllTraining, moveTraining } = useTraining()
   const [showModalDelete, setShowModalDelete] = useState(false)
+  const [showReorder, setShowReorder] = useState(false)
 
   return (
     <main className={styles.container}>
@@ -30,14 +32,29 @@ export const Home = () => {
       {!!training?.length && (
         <>
           <ul className={styles.trainingList}>
-            {training.map((item) => (
-              <TrainingCard key={item.id} item={item} />
+            {training.map((item, index) => (
+              <TrainingCard
+                key={item.id}
+                item={item}
+                index={index}
+                trainingLength={training.length}
+                showReorder={showReorder}
+                moveTraining={moveTraining}
+              />
             ))}
           </ul>
 
-          <Link to="/treino" className={styles.link}>
-            <AddIcon /> Cadastrar um novo treino
-          </Link>
+          <div className={styles.headerSection}>
+            <Link to="/treino" className={styles.link}>
+              <AddIcon /> Cadastrar novo treino
+            </Link>
+
+            {training.length > 1 && (
+              <button className={styles.secondaryButton} onClick={() => setShowReorder(!showReorder)}>
+                <RestartAltIcon /> {showReorder ? 'Concluir reordenação' : 'Reordenar treinos'}
+              </button>
+            )}
+          </div>
 
           <button className={styles.secondaryButton} onClick={() => setShowModalDelete(true)}>
             <DeleteForeverIcon /> Excluir todos os treinos

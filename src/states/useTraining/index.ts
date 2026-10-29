@@ -54,6 +54,7 @@ interface TrainingState {
   editTraining: (id: string, updatedTraining: Partial<Training>) => void
   removeTraining: (id: string) => void
   removeAllTraining: () => void
+  moveTraining: (trainingId: string, direction: 'up' | 'down') => void
   addExercise: (trainingId: string, newExercise: Exercise) => void
   editExercise: (trainingId: string, exerciseId: string, updatedExercise: Exercise) => void
   removeExercise: (trainingId: string, exerciseId: string) => void
@@ -159,6 +160,20 @@ export const useTraining = create<TrainingState>((set, get) => {
     },
 
     removeAllTraining: () => persistTraining([]),
+
+    moveTraining: (trainingId, direction) => {
+      const updatedTraining = get().training.slice()
+      const trainingIndex = updatedTraining.findIndex((training) => training.id === trainingId)
+      if (trainingIndex === -1) return
+
+      const targetIndex = direction === 'up' ? trainingIndex - 1 : trainingIndex + 1
+      if (targetIndex < 0 || targetIndex >= updatedTraining.length) return
+
+      const [trainingToMove] = updatedTraining.splice(trainingIndex, 1)
+      updatedTraining.splice(targetIndex, 0, trainingToMove)
+
+      persistTraining(updatedTraining)
+    },
 
     addExercise: (trainingId, newExercise) => {
       const updatedTraining = get().training.map((training) =>
