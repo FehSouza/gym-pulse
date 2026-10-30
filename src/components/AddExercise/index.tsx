@@ -1,7 +1,7 @@
 import CloseIcon from '@mui/icons-material/Close'
 import SaveIcon from '@mui/icons-material/Save'
 import { useState } from 'react'
-import { HeaderPage, Modal } from '..'
+import { ExerciseSelect, HeaderPage, Modal } from '..'
 import { useTraining, type Exercise } from '../../states'
 import { Input, Textarea } from '../../ui'
 import { temporaryMessage } from '../../utils'
@@ -119,13 +119,17 @@ export const AddExercise = ({ showModal, setShowModal, idTraining, exerciseEdit 
           </div>
         </div>
 
-        <Input
-          label="Nome do exercício"
-          name="name"
-          type="text"
+        <ExerciseSelect
+          training={training}
           value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder={isStrength ? 'Ex.: agachamento, supino reto' : 'Ex.: corrida, ciclismo'}
+          onChange={setName}
+          isCardio={isCardio}
+          onSelect={(exercise) => {
+            setName(exercise.name)
+            setReps(exercise.reps.toString())
+            setSets(exercise.sets.toString())
+            setWeight(exercise.weight?.[0]?.value?.toString() || '')
+          }}
         />
 
         {isStrength && (

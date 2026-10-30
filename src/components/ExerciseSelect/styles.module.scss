@@ -1,0 +1,101 @@
+.container {
+  display: flex;
+  position: relative;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+.label {
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.inputContainer {
+  display: flex;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+}
+
+.input {
+  transition-duration: var(--transition-duration);
+  outline: none;
+  border: 1px solid var(--color-border-primary);
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface-primary);
+  padding: 8px 96px 8px 16px;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--control-height);
+
+  &:focus,
+  &.active {
+    border-color: var(--color-accent-primary-hover);
+  }
+}
+
+.selectButton {
+  display: flex;
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  bottom: 4px;
+  justify-content: center;
+  align-items: center;
+  transition-duration: var(--transition-duration);
+  border-radius: calc(var(--radius-control) - 2px);
+  background-color: var(--color-surface-muted);
+  padding: 0 12px;
+  min-width: 80px;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--color-accent-soft);
+    color: var(--color-text-primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent-primary-hover);
+    outline-offset: 2px;
+  }
+}
+
+.list {
+  display: flex;
+  position: absolute;
+  top: calc(100% - 8px);
+  right: 0;
+  left: 0;
+  flex-direction: column;
+  z-index: 0;
+  box-shadow: 0 8px 20px var(--color-shadow-primary);
+  border: 1px solid var(--color-accent-primary-hover);
+  border-radius: 0 0 var(--radius-control) var(--radius-control);
+  background-color: var(--color-surface-primary);
+  padding-top: 8px;
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.listItem {
+  button {
+    padding: 8px 12px;
+    width: 100%;
+    color: var(--color-text-primary);
+    font-size: 12px;
+    text-align: left;
+
+    &.active {
+      background-color: var(--color-accent-soft);
+    }
+
+    &:hover,
+    &:focus-visible {
+      outline: none;
+      background-color: var(--color-surface-muted);
+    }
+  }
+}
