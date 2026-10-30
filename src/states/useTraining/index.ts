@@ -31,8 +31,10 @@ export interface Exercise {
     date?: string
   }[]
   notes?: string
-  updatedAt?: string
+  updatedAt: string
 }
+
+export type ExerciseDraft = Omit<Exercise, 'updatedAt'>
 
 export interface TrainingSession {
   completedSetsByExerciseId: Record<string, boolean[]>
@@ -55,8 +57,8 @@ interface TrainingState {
   removeTraining: (id: string) => void
   removeAllTraining: () => void
   moveTraining: (trainingId: string, direction: 'up' | 'down') => void
-  addExercise: (trainingId: string, newExercise: Exercise) => void
-  editExercise: (trainingId: string, exerciseId: string, updatedExercise: Exercise) => void
+  addExercise: (trainingId: string, newExercise: ExerciseDraft) => void
+  editExercise: (trainingId: string, exerciseId: string, updatedExercise: ExerciseDraft) => void
   removeExercise: (trainingId: string, exerciseId: string) => void
   moveExercise: (trainingId: string, exerciseId: string, direction: 'up' | 'down') => void
   toggleExerciseSet: (trainingId: string, exerciseId: string, setIndex: number) => void
@@ -91,6 +93,7 @@ const normalizeTraining = (training: TrainingDraft) => {
   const shouldResetForNewWeek = training.session?.lastResetWeekKey !== currentWeekKey
   const exercises: Exercise[] = training.exercises.map((exercise) => ({
     ...exercise,
+    updatedAt: exercise.updatedAt || new Date().toISOString(),
     type: (exercise.type as string) === 'cardio' || (exercise.type as string) === 'Cardio' ? 'cardio' : 'strength',
     sets: Number.isInteger(exercise.sets) && exercise.sets > 0 ? exercise.sets : 1,
     reps: Number.isInteger(exercise.reps) && exercise.reps > 0 ? exercise.reps : 1,
@@ -317,7 +320,7 @@ export const useTraining = create<TrainingState>((set, get) => {
     },
 
     importTraining: (importedTraining: Training[]) => {
-      const updatedTraining = [...get().training, ...importedTraining]
+      const updatedTraining = [...get().training, ...importedTraining.map((training) => normalizeTraining(training))]
       persistTraining(updatedTraining)
     },
   }
