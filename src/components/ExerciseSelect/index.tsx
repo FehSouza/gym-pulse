@@ -12,7 +12,6 @@ interface ExerciseSelectProps {
 
 export const ExerciseSelect = ({ training, value, onChange, onSelect, isCardio }: ExerciseSelectProps) => {
   const [showList, setShowList] = useState(false)
-  const [activeIndex, setActiveIndex] = useState(-1)
   const containerRef = useRef<HTMLDivElement>(null)
   const seenNames = new Set<string>()
 
@@ -38,7 +37,22 @@ export const ExerciseSelect = ({ training, value, onChange, onSelect, isCardio }
     })
     .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
 
-  const filteredExercises = uniqueExercises.filter((exercise) => exercise.type === (isCardio ? 'cardio' : 'strength'))
+  const searchTerm = value.trim().toLocaleLowerCase('pt-BR')
+  const filteredExercises = uniqueExercises.filter(
+    (exercise) =>
+      exercise.type === (isCardio ? 'cardio' : 'strength') &&
+      exercise.name.toLocaleLowerCase('pt-BR').includes(searchTerm)
+  )
+
+  const selectExercise = (exercise: Exercise) => {
+    onSelect(exercise)
+    setShowList(false)
+  }
+
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    onChange(event.target.value)
+    setShowList(true)
+  }
 
   return (
     <div ref={containerRef} className={styles.container}>
@@ -52,7 +66,11 @@ export const ExerciseSelect = ({ training, value, onChange, onSelect, isCardio }
           name="name"
           id="name"
           value={value}
-          onChange={(event) => onChange(event.target.value)}
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={showList && filteredExercises.length > 0}
+          aria-controls="exercise-suggestions"
+          onChange={handleChange}
           placeholder={isCardio ? 'Ex.: corrida, ciclismo' : 'Ex.: agachamento, supino reto'}
         />
         {filteredExercises.length > 0 && (
@@ -69,17 +87,15 @@ export const ExerciseSelect = ({ training, value, onChange, onSelect, isCardio }
       </div>
 
       {filteredExercises.length > 0 && showList && (
-        <ul className={styles.list}>
-          {filteredExercises.map((exercise, index) => (
+        <ul className={styles.list} id="exercise-suggestions" role="listbox">
+          {filteredExercises.map((exercise) => (
             <li key={exercise.id} className={styles.listItem}>
               <button
-                className={activeIndex === index ? styles.active : ''}
                 type="button"
-                onClick={() => {
-                  onSelect(exercise)
-                  setShowList(false)
-                  setActiveIndex(index)
-                }}
+                role="option"
+                aria-selected="false"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => selectExercise(exercise)}
               >
                 {exercise.name}
               </button>
