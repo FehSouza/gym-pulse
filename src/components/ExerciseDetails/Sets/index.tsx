@@ -25,11 +25,9 @@ const ButtonSet = ({ exercise, isDone, index, onToggle }: ButtonSetProps) => {
       onClick={handleClick}
       aria-pressed={isDone}
     >
-      <span className={styles.text}>
-        {index !== -1 && `Série ${index + 1} \n ${isDone ? 'Feita' : `${exercise.reps} reps`}`}
-        {index === -1 && !isDone && 'Marcar todos como concluídos'}
-        {index === -1 && isDone && 'Desmarcar todos'}
-      </span>
+      {index !== -1 && `Série ${index + 1} \n ${isDone ? 'Feita' : `${exercise.reps} reps`}`}
+      {index === -1 && !isDone && 'Marcar todos como concluídos'}
+      {index === -1 && isDone && 'Desmarcar todos'}
     </button>
   )
 }
@@ -40,9 +38,6 @@ export const Sets = ({ exercise, completedSets, completedCount, isCompleted, onT
       <>
         <div className={styles.sectionHeading}>
           <h4>Séries</h4>
-          <p className={styles.text}>
-            {completedCount} de {exercise.sets} concluídas neste exercício.
-          </p>
         </div>
         <div className={styles.setsGrid}>
           {completedSets.map((isDone, index) => (

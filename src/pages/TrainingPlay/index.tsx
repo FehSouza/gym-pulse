@@ -57,7 +57,7 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
         <HeaderPage
           eyebrow="Modo treino"
           title={currentTraining.name}
-          text="Passe pelos exercícios na ordem e marque as séries conforme concluir."
+          text="Passe pelos exercícios e marque as séries concluídas."
         />
         <TextCtaCard
           title="Sem exercícios para executar"
@@ -79,7 +79,7 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
       <HeaderPage
         eyebrow="Modo treino"
         title={currentTraining.name}
-        text="Passe pelos exercícios na ordem e marque as séries conforme concluir."
+        text="Passe pelos exercícios e marque as séries concluídas."
       />
 
       <div className={styles.buttonsContainer}>
