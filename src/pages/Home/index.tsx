@@ -52,7 +52,7 @@ export const Home = () => {
             <div className={styles.wrapperButtons}>
               {training.length > 1 && (
                 <button className={styles.secondaryButton} onClick={() => setShowReorder(!showReorder)}>
-                  <RestartAltIcon /> {showReorder ? 'Concluir reordenação' : 'Reordenar treinos'}
+                  <RestartAltIcon /> {showReorder ? 'Concluir ordem' : 'Reordenar treinos'}
                 </button>
               )}
 
