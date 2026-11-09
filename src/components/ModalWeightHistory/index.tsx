@@ -15,12 +15,12 @@ interface ListItemProps {
 }
 
 const ListItem = ({ entry, index, isStrength }: ListItemProps) => (
-  <li className={styles.item}>
-    <strong>{entry.date}</strong>
+  <li className={`${styles.item} ${index === 0 ? styles.current : ''}`}>
+    <span>{entry.date}</span>
     {index === 0 && <span className={styles.currentBadge}>Atual</span>}
-    <strong>
+    <span>
       {entry.value} {isStrength ? 'kg' : ''}
-    </strong>
+    </span>
   </li>
 )
 
