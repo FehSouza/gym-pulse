@@ -25,18 +25,20 @@
   display: flex;
   justify-content: center;
   align-items: center;
+  transition-duration: var(--transition-duration);
   border: 1px solid var(--color-border-primary);
   border-radius: var(--radius-control);
   background-color: var(--color-surface-muted);
   width: var(--control-height);
   min-width: var(--control-height);
   height: var(--control-height);
-  color: var(--color-text-primary);
+  color: var(--color-text-secondary);
   font-weight: 700;
   font-size: 18px;
 
   &:hover {
     border-color: var(--color-border-primary-hover);
+    color: var(--color-text-primary);
   }
 }
 

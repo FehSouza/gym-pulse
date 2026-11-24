@@ -21,6 +21,10 @@ body {
   font-weight: 400;
   font-size: 14px;
   font-family: 'Roboto', sans-serif;
+
+  @media (max-width: 390px) {
+    font-size: 12px;
+  }
 }
 
 h1,

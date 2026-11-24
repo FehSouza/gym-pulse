@@ -148,7 +148,9 @@ export const ExerciseDetails = ({
 
   const addWeight = (amount: number) => {
     const currentWeight = Number(exercise.weight?.[0]?.value) || 0
-    const nextWeightValue = currentWeight + amount
+    const nextWeightValue = Math.max(0, currentWeight + amount)
+    if (nextWeightValue === currentWeight) return
+
     const weight = [{ value: nextWeightValue, date: new Date().toISOString() }, ...(exercise.weight ?? [])]
 
     editExercise(trainingId, exercise.id, { ...exercise, weight })

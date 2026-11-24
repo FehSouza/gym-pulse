@@ -35,11 +35,28 @@ export const Weight = ({ exercise, value, feedback, onChange, onSave, onAddWeigh
     </div>
 
     {exercise.type === 'strength' && (
-      <div className={styles.presets} aria-label="Adicionar carga">
-        {[1, 2, 5, 10].map((amount) => (
-          <button key={amount} className={styles.secondaryButton} onClick={() => onAddWeight(amount)}>
-            +{amount} kg
-          </button>
+      <div className={styles.presets} role="group" aria-label="Ajustar carga">
+        {[1, 5, 10].map((amount) => (
+          <div key={amount} className={styles.presetGroup}>
+            <button
+              className={`${styles.secondaryButton} ${styles.decreaseButton}`}
+              type="button"
+              aria-label={`Diminuir ${amount} kg`}
+              onClick={() => onAddWeight(-amount)}
+            >
+              -{amount}
+              <br /> kg
+            </button>
+            <button
+              className={styles.secondaryButton}
+              type="button"
+              aria-label={`Aumentar ${amount} kg`}
+              onClick={() => onAddWeight(amount)}
+            >
+              +{amount}
+              <br /> kg
+            </button>
+          </div>
         ))}
       </div>
     )}
