@@ -5,33 +5,39 @@ import styles from './styles.module.scss'
 interface NavigationProps {
   isFirst: boolean
   isLast: boolean
-  progress: number
   onPrevious: () => void
   onNext: () => void
   onFinish: () => void
+  onGoHome: () => void
 }
 
 export const Navigation = ({
   isFirst,
   isLast,
-  progress,
   onPrevious,
   onNext,
   onFinish,
+  onGoHome,
 }: NavigationProps) => (
-  <div className={styles.buttonsContainer}>
-    <button className={styles.secondaryButton} onClick={onPrevious} disabled={isFirst}>
-      <SkipPreviousIcon /> Anterior
-    </button>
-
-    {isLast ? (
-      <button className={styles.primaryButton} onClick={onFinish}>
-        {progress === 100 ? 'Encerrar sessão' : 'Voltar para o início'}
+  <div className={styles.navigationContainer}>
+    <div className={styles.buttonsContainer}>
+      <button className={styles.secondaryButton} onClick={onPrevious} disabled={isFirst}>
+        <SkipPreviousIcon /> Anterior
       </button>
-    ) : (
-      <button className={styles.primaryButton} onClick={onNext}>
+
+      <button className={styles.primaryButton} onClick={onNext} disabled={isLast}>
         Próximo <SkipNextIcon />
       </button>
-    )}
+    </div>
+
+    <div className={styles.secondaryActions}>
+      <button className={styles.finishButton} onClick={onFinish}>
+        Encerrar sessão
+      </button>
+
+      <button className={styles.homeButton} onClick={onGoHome}>
+        Voltar para o início
+      </button>
+    </div>
   </div>
 )

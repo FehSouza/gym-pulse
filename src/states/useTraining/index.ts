@@ -39,6 +39,9 @@ export type ExerciseDraft = Omit<Exercise, 'updatedAt'>
 export interface TrainingSession {
   completedSetsByExerciseId: Record<string, boolean[]>
   lastResetWeekKey: string
+  startedAt?: string
+  endedAt?: string
+  elapsedSeconds?: number
 }
 
 export interface Training {
@@ -62,6 +65,9 @@ interface TrainingState {
   removeExercise: (trainingId: string, exerciseId: string) => void
   moveExercise: (trainingId: string, exerciseId: string, direction: 'up' | 'down') => void
   toggleExerciseSet: (trainingId: string, exerciseId: string, setIndex: number) => void
+  startTrainingSession: (trainingId: string) => void
+  pauseTrainingSession: (trainingId: string) => void
+  finishTrainingSession: (trainingId: string) => void
   resetTrainingSession: (trainingId: string) => void
   syncTrainingSession: (trainingId: string) => void
   importTraining: (importedTraining: Training[]) => void
@@ -85,6 +91,9 @@ const normalizeTrainingSession = (
       ])
     ),
     lastResetWeekKey: weekKey,
+    startedAt: options?.resetCompletedSets ? undefined : session?.startedAt,
+    endedAt: options?.resetCompletedSets ? undefined : session?.endedAt,
+    elapsedSeconds: options?.resetCompletedSets ? undefined : session?.elapsedSeconds,
   }
 }
 
@@ -278,6 +287,68 @@ export const useTraining = create<TrainingState>((set, get) => {
           },
         }
       })
+
+      persistTraining(updatedTraining)
+    },
+
+    startTrainingSession: (trainingId) => {
+      const currentTraining = get().training.find((training) => training.id === trainingId)
+      if (!currentTraining || currentTraining.session.startedAt || currentTraining.session.endedAt) return
+
+      const updatedTraining = get().training.map((training) =>
+        training.id === trainingId
+          ? { ...training, session: { ...training.session, startedAt: new Date().toISOString() } }
+          : training
+      )
+
+      persistTraining(updatedTraining)
+    },
+
+    pauseTrainingSession: (trainingId) => {
+      const currentTraining = get().training.find((training) => training.id === trainingId)
+      const { startedAt, elapsedSeconds = 0, endedAt } = currentTraining?.session ?? {}
+      if (!startedAt || endedAt) return
+
+      const pausedAt = Date.now()
+      const elapsedThisRun = Math.max(0, Math.floor((pausedAt - new Date(startedAt).getTime()) / 1000))
+      const updatedTraining = get().training.map((training) =>
+        training.id === trainingId
+          ? {
+              ...training,
+              session: {
+                ...training.session,
+                startedAt: undefined,
+                elapsedSeconds: elapsedSeconds + elapsedThisRun,
+              },
+            }
+          : training
+      )
+
+      persistTraining(updatedTraining)
+    },
+
+    finishTrainingSession: (trainingId) => {
+      const currentTraining = get().training.find((training) => training.id === trainingId)
+      if (!currentTraining?.session.startedAt || currentTraining.session.endedAt) return
+
+      const finishedAt = new Date()
+      const elapsedThisRun = Math.max(
+        0,
+        Math.floor((finishedAt.getTime() - new Date(currentTraining.session.startedAt).getTime()) / 1000)
+      )
+      const updatedTraining = get().training.map((training) =>
+        training.id === trainingId
+          ? {
+              ...training,
+              session: {
+                ...training.session,
+                startedAt: undefined,
+                endedAt: finishedAt.toISOString(),
+                elapsedSeconds: (training.session.elapsedSeconds ?? 0) + elapsedThisRun,
+              },
+            }
+          : training
+      )
 
       persistTraining(updatedTraining)
     },

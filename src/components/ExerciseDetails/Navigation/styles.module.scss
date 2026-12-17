@@ -1,3 +1,18 @@
+.navigationContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.secondaryActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  border-top: 1px solid var(--color-border-primary);
+  padding-top: 4px;
+}
+
 .buttonsContainer {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -31,6 +46,31 @@
   &:hover {
     background-color: var(--color-accent-primary-hover);
   }
+}
+
+.finishButton,
+.homeButton {
+  transition: color var(--transition-duration);
+  padding: 6px 0;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+
+  &:hover {
+    color: var(--color-text-primary);
+  }
+}
+
+.finishButton {
+  color: var(--color-accent-primary-hover);
+
+  &:hover {
+    color: var(--color-accent-primary);
+  }
+}
+
+.homeButton {
+  color: var(--color-text-secondary);
 }
 
 .secondaryButton {

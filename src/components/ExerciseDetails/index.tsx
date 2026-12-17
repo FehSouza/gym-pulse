@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import AccessTimeIcon from '@mui/icons-material/AccessTime'
 import { useTraining, type Exercise } from '../../states'
 import { getCompletedSetsCount, temporaryMessage } from '../../utils'
 import type { ExerciseReference as ExerciseReferenceData } from '../../utils/exerciseReference'
@@ -19,13 +20,14 @@ interface ExerciseDetailsProps {
   exerciseIndex: number
   completedSets: boolean[]
   isCompleted: boolean
+  sessionDuration: string
   onToggleSet: (exerciseId: string, setIndex: number) => void
   onPrevious: () => void
   onNext: () => void
   onFinish: () => void
+  onGoHome: () => void
   isFirst: boolean
   isLast: boolean
-  progress: number
   totalExercises: number
 }
 
@@ -36,13 +38,14 @@ export const ExerciseDetails = ({
   exerciseIndex,
   completedSets,
   isCompleted,
+  sessionDuration,
   onToggleSet,
   onPrevious,
   onNext,
   onFinish,
+  onGoHome,
   isFirst,
   isLast,
-  progress,
   totalExercises,
 }: ExerciseDetailsProps) => {
   const { editExercise } = useTraining()
@@ -169,7 +172,13 @@ export const ExerciseDetails = ({
     <section className={styles.contentCard}>
       <div className={styles.exerciseHeader}>
         <HeaderPage eyebrow={exercise.name} text={`Exercício ${exerciseIndex + 1} de ${totalExercises}`} />
-        <span className={styles.exerciseStatus}>{isCompleted ? 'Concluído' : 'Em andamento'}</span>
+        <div className={styles.sessionInfo}>
+          <span className={styles.sessionDuration}>
+            <AccessTimeIcon fontSize="small" />
+            <time>{sessionDuration}</time>
+          </span>
+          <span className={styles.exerciseStatus}>{isCompleted ? 'Concluído' : 'Em andamento'}</span>
+        </div>
       </div>
 
       <Targets
@@ -227,10 +236,10 @@ export const ExerciseDetails = ({
       <Navigation
         isFirst={isFirst}
         isLast={isLast}
-        progress={progress}
         onPrevious={onPrevious}
         onNext={onNext}
         onFinish={onFinish}
+        onGoHome={onGoHome}
       />
     </section>
   )

@@ -13,8 +13,17 @@ interface TrainingPlayProps {
 
 export const TrainingPlay = ({ id }: TrainingPlayProps) => {
   const navigate = useNavigate()
-  const { training, toggleExerciseSet, resetTrainingSession, syncTrainingSession } = useTraining()
+  const {
+    training,
+    toggleExerciseSet,
+    resetTrainingSession,
+    syncTrainingSession,
+    startTrainingSession,
+    pauseTrainingSession,
+    finishTrainingSession,
+  } = useTraining()
   const [currentExerciseIndex, setCurrentExerciseIndex] = useState(0)
+  const [currentTime, setCurrentTime] = useState(0)
 
   const currentTraining = training.find((item) => item.id === id)
   const currentExercises = currentTraining?.exercises ?? []
@@ -27,10 +36,22 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
   const progress = currentExercisesTotal ? Math.round((completedExercisesCount / currentExercisesTotal) * 100) : 0
   const resolvedExerciseIndex = currentExercisesTotal ? Math.min(currentExerciseIndex, currentExercisesTotal - 1) : 0
 
-  useEffect(() => syncTrainingSession(id), [id, syncTrainingSession])
+  useEffect(() => {
+    syncTrainingSession(id)
+    startTrainingSession(id)
+    return () => pauseTrainingSession(id)
+  }, [id, pauseTrainingSession, startTrainingSession, syncTrainingSession])
+
+  useEffect(() => {
+    if (!currentTraining?.session.startedAt || currentTraining.session.endedAt) return
+
+    const intervalId = window.setInterval(() => setCurrentTime(Date.now()), 1000)
+    return () => window.clearInterval(intervalId)
+  }, [currentTraining?.session.endedAt, currentTraining?.session.startedAt])
 
   const resetSession = () => {
     resetTrainingSession(id)
+    startTrainingSession(id)
     setCurrentExerciseIndex(0)
   }
 
@@ -73,6 +94,29 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
   const currentExerciseCompletedSets = completedSetsByExerciseId[currentExercise.id] ?? []
   const isCurrentExerciseDone =
     getCompletedSetsCount(currentExerciseCompletedSets) >= getExerciseSetTarget(currentExercise)
+  const sessionStartedAt = currentTraining.session.startedAt
+    ? new Date(currentTraining.session.startedAt).getTime()
+    : undefined
+  const sessionEndedAt = currentTraining.session.endedAt
+    ? new Date(currentTraining.session.endedAt).getTime()
+    : undefined
+  const sessionElapsedSeconds =
+    (currentTraining.session.elapsedSeconds ?? 0) +
+    (sessionStartedAt ? Math.max(0, Math.floor(((sessionEndedAt ?? currentTime) - sessionStartedAt) / 1000)) : 0)
+  const sessionDuration = [
+    Math.floor(sessionElapsedSeconds / 3600),
+    Math.floor((sessionElapsedSeconds % 3600) / 60),
+    sessionElapsedSeconds % 60,
+  ]
+    .map((value) => String(value).padStart(2, '0'))
+    .join(':')
+
+  const finishSession = () => {
+    finishTrainingSession(id)
+    navigate({ to: '/' })
+  }
+
+  const goHome = () => navigate({ to: '/' })
 
   return (
     <main className={styles.container}>
@@ -122,13 +166,14 @@ export const TrainingPlay = ({ id }: TrainingPlayProps) => {
         exerciseIndex={resolvedExerciseIndex}
         completedSets={currentExerciseCompletedSets}
         isCompleted={isCurrentExerciseDone}
+        sessionDuration={sessionDuration}
         onToggleSet={(exerciseId, setIndex) => toggleExerciseSet(id, exerciseId, setIndex)}
         onPrevious={() => setCurrentExerciseIndex((index) => Math.max(index - 1, 0))}
         onNext={() => setCurrentExerciseIndex((index) => Math.min(index + 1, currentExercisesTotal - 1))}
-        onFinish={() => navigate({ to: '/' })}
+        onFinish={finishSession}
+        onGoHome={goHome}
         isFirst={resolvedExerciseIndex === 0}
         isLast={resolvedExerciseIndex === currentExercisesTotal - 1}
-        progress={progress}
         totalExercises={currentExercisesTotal}
       />
     </main>
